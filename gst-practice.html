@@ -235,7 +235,7 @@
           <h2>GST Return Bharo (Practice)</h2>
           <p>gst.gov.in jaisi <b>same-to-same nakli portal screen</b> — login, Returns Dashboard aur <b>saare returns: GSTR-1, 2A, 2B, 3B, 4, 5, 6, 7, 8, 9, 9C, CMP-08</b>.
           <b>Upar ke saare menu bhi asli jaise kaam karte hain</b> — Services, GST Law, Downloads, Search Taxpayer, Registration, Payments (Challan + teeno Ledger), Refunds, e-Way Bill aur Track Application Status.
-          Tally wali JSON upload karo, return bharo, EVC se file karo aur <b>nakli ARN number</b> pao.</p>
+          Tally wali JSON upload karo, return bharo, EVC se file karo aur <b>nakli ARN number</b> pao — har ARN ki <b>acknowledgement receipt download</b> bhi hogi, bilkul asli portal ki tarah.</p>
           <span class="go">GST Portal kholo →</span>
         </a>
       </div>
@@ -844,7 +844,8 @@
         });
       }
       function makeArn() {
-        var d = ""; for (var i = 0; i < 7; i++) d += Math.floor(Math.random() * 10);
+        /* Asli ARN pure 15 character ka hota hai: AA + 241126 + 5 digit + Z5 */
+        var d = ""; for (var i = 0; i < 5; i++) d += Math.floor(Math.random() * 10);
         return "AA241126" + d + "Z5";
       }
       function scrollToEl(el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -959,11 +960,11 @@
             "<div class='g-single-form'><label>CPIN daalkar status check karo (14-digit)</label><input id='p-cpin' type='text' maxlength='14' placeholder='Jaise: 24111234567890' /></div><div class='g-btnrow'><button class='g-btn' id='p-cpin-btn'>TRACK</button></div><div id='p-cpin-msg'></div>";
         } else if (key === "user-submissions") {
           head = "View My Submissions"; crumb = "Dashboard › User Services › <b>View My Submissions</b>";
-          var rows = "<tr><th>Date</th><th>Form / Return</th><th>Period</th><th>ARN / Reference</th><th>Status</th></tr>";
-          if (S.g1Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td><b>Filed ✓</b></td></tr>";
-          if (S.g3Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td><b>Filed ✓</b></td></tr>";
-          if (S.g9Filed) rows += "<tr><td>FY 2026-27</td><td>GSTR-9</td><td>Annual</td><td>" + S.g9Arn + "</td><td><b>Filed ✓</b></td></tr>";
-          if (!S.g1Filed && !S.g3Filed && !S.g9Filed) rows += "<tr><td colspan='5'>Abhi koi submission nahi hai. Jaise-jaise return file karoge, unki list ARN ke saath yahan aati jayegi — asli portal par bhi yahi hota hai.</td></tr>";
+          var rows = "<tr><th>Date</th><th>Form / Return</th><th>Period</th><th>ARN / Reference</th><th>Status</th><th>Receipt</th></tr>";
+          if (S.g1Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-1|November 2026|" + S.g1Arn + "'>Download</button></td></tr>";
+          if (S.g3Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-3B|November 2026|" + S.g3Arn + "'>Download</button></td></tr>";
+          if (S.g9Filed) rows += "<tr><td>FY 2026-27</td><td>GSTR-9</td><td>Annual</td><td>" + S.g9Arn + "</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-9|FY 2026-27|" + S.g9Arn + "'>Download</button></td></tr>";
+          if (!S.g1Filed && !S.g3Filed && !S.g9Filed) rows += "<tr><td colspan='6'>Abhi koi submission nahi hai. Jaise-jaise return file karoge, unki list ARN ke saath yahan aati jayegi — asli portal par bhi yahi hota hai.</td></tr>";
           body = tbl(rows) + "<p class='sub' style='margin-top:8px;'>Har filed cheez ka sabse bada saboot uska <b>ARN</b> hota hai — yahi list kaam ke time kaam aati hai.</p>";
         } else if (key === "user-hsn") {
           head = "Search HSN Code"; crumb = "Dashboard › User Services › <b>Search HSN Code</b>";
@@ -986,16 +987,16 @@
         } else if (key === "track-arn") {
           head = "Track Application Status"; crumb = "Home › <b>Track Application Status</b>";
           body = "<p class='sub'>Koi bhi application / return file karne par mila <b>ARN (15 character)</b> daalo — uska status dikhega. Apne filed GSTR-1 / GSTR-3B ka ARN daalkar try karo.</p>" +
-            "<div class='g-single-form'><label>ARN *</label><input id='p-arn' type='text' maxlength='15' placeholder='AA241126.......Z5' style='text-transform:uppercase' /></div>" +
+            "<div class='g-single-form'><label>ARN *</label><input id='p-arn' type='text' maxlength='15' placeholder='AA241126.....Z5' style='text-transform:uppercase' /></div>" +
             "<div class='g-btnrow'><button class='g-btn' id='p-arn-btn'>TRACK STATUS</button></div><div id='p-arn-msg'></div>";
         } else if (key === "ret-filed") {
           head = "View Filed Returns"; crumb = "Dashboard › Returns › <b>View Filed Returns</b>";
-          var r2 = "<tr><th>Return</th><th>Period</th><th>ARN</th><th>Mode</th><th>Status</th></tr>";
-          if (S.g1Filed) r2 += "<tr><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td>Online (JSON)</td><td><b>Filed ✓</b></td></tr>";
-          if (S.g3Filed) r2 += "<tr><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
-          if (S.g9Filed) r2 += "<tr><td>GSTR-9</td><td>FY 2026-27</td><td>" + S.g9Arn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
-          if (S.g9cFiled) r2 += "<tr><td>GSTR-9C</td><td>FY 2026-27</td><td>" + S.g9cArn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
-          if (!S.g1Filed && !S.g3Filed) r2 += "<tr><td colspan='5'>Is period me abhi koi return filed nahi hai. GSTR-1 file karoge to sabse pehli entry yahan aayegi.</td></tr>";
+          var r2 = "<tr><th>Return</th><th>Period</th><th>ARN</th><th>Mode</th><th>Status</th><th>Receipt</th></tr>";
+          if (S.g1Filed) r2 += "<tr><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td>Online (JSON)</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-1|November 2026|" + S.g1Arn + "'>Download</button></td></tr>";
+          if (S.g3Filed) r2 += "<tr><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td>Online</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-3B|November 2026|" + S.g3Arn + "'>Download</button></td></tr>";
+          if (S.g9Filed) r2 += "<tr><td>GSTR-9</td><td>FY 2026-27</td><td>" + S.g9Arn + "</td><td>Online</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-9|FY 2026-27|" + S.g9Arn + "'>Download</button></td></tr>";
+          if (S.g9cFiled) r2 += "<tr><td>GSTR-9C</td><td>FY 2026-27</td><td>" + S.g9cArn + "</td><td>Online</td><td><b>Filed ✓</b></td><td><button class='g-btn' type='button' data-arn-dl='GSTR-9C|FY 2026-27|" + S.g9cArn + "'>Download</button></td></tr>";
+          if (!S.g1Filed && !S.g3Filed) r2 += "<tr><td colspan='6'>Is period me abhi koi return filed nahi hai. GSTR-1 file karoge to sabse pehli entry yahan aayegi.</td></tr>";
           body = tbl(r2);
         } else if (key === "ret-search") {
           portalRender("track-arn"); return;
@@ -1093,18 +1094,64 @@
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
       }
+      /* ---------- ARN Acknowledgement Receipt (downloadable) ---------- */
+      function arnReceiptText(form, period, arn) {
+        var now = new Date();
+        var dt = now.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + ", " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        return "================================================================\n" +
+          "              GOODS AND SERVICES TAX (PRACTICE)\n" +
+          "        Government of India, States and Union Territories\n" +
+          "================================================================\n" +
+          "                 ACKNOWLEDGEMENT RECEIPT\n" +
+          "        (Return / Application Filing ki Raseed)\n" +
+          "----------------------------------------------------------------\n" +
+          "  ARN (Acknowledgement Reference Number)\n" +
+          "  >>>  " + arn + "  <<<\n" +
+          "----------------------------------------------------------------\n" +
+          "  GSTIN              : 24ABCDE1234F1Z5\n" +
+          "  Legal Name         : Shubham Traders\n" +
+          "  Trade Name         : Shubham Traders\n" +
+          "  Form / Return      : " + form + "\n" +
+          "  Return Period      : " + period + "\n" +
+          "  Date & Time Filed  : " + dt + "\n" +
+          "  Mode of Filing     : Online — EVC (OTP)\n" +
+          "  Status             : FILED SUCCESSFULLY\n" +
+          "----------------------------------------------------------------\n" +
+          "  Ye ARN tumhara sabse bada saboot hai ki return file ho\n" +
+          "  gaya hai. Ise sambhal kar rakho — GST department kabhi\n" +
+          "  bhi puche to yahi number dikhana padta hai.\n" +
+          "  Status check: Portal par 'Track Application Status' me\n" +
+          "  yahi ARN daalne se status dikhta hai.\n" +
+          "================================================================\n" +
+          "  NOTE: Ye receipt GST Practice by Shubham ki hai — poora\n" +
+          "  data NAKLI hai, sirf practice / seekhne ke liye. Asli\n" +
+          "  gst.gov.in se iska koi connection nahi hai.\n" +
+          "================================================================\n";
+      }
+      function downloadArnReceipt(form, period, arn) {
+        downloadText("ARN-Receipt-" + form.replace(/[^a-z0-9]+/gi, "-") + "-" + arn + ".txt", arnReceiptText(form, period, arn));
+      }
+      function arnDlBtn(form, period, arn, label) {
+        return "<div class='g-btnrow'><button class='g-btn' type='button' data-arn-dl='" + form + "|" + period + "|" + arn + "'>" + (label || "Download ARN Receipt") + "</button></div>";
+      }
+      document.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-arn-dl]") : null;
+        if (!b) return;
+        var p = b.getAttribute("data-arn-dl").split("|");
+        if (p.length === 3) downloadArnReceipt(p[0], p[1], p[2]);
+      });
       function bindPortalPage(key) {
         document.querySelectorAll("#g-portal-body [data-page]").forEach(function (b) { b.addEventListener("click", function () { portalRender(b.getAttribute("data-page")); }); });
         document.querySelectorAll("#g-portal-body [data-law]").forEach(function (b) { b.addEventListener("click", function () { okIn($("p-law-msg"), b.getAttribute("data-law")); }); });
         document.querySelectorAll("#g-portal-body [data-dl]").forEach(function (b) { b.addEventListener("click", function () { var n = b.getAttribute("data-dl"); downloadText(n.replace(/[^a-z0-9]+/gi, "-") + ".txt", n + "\n\nYe PRACTICE download hai — GST Practice by Shubham.\nAsli portal (gst.gov.in) par yahan asli file / tool download hota hai.\nPractice me sirf jaankari di gayi hai taaki asli portal par pehchan sako."); okIn($("p-dl-msg"), "<b>Download shuru ho gaya</b> — " + esc(n) + " ki practice jaankari file. Asli portal par yahi se asli tool / manual milta hai."); }); });
         var q = function (id) { return document.getElementById(id); };
         if (q("p-dl-cert")) q("p-dl-cert").addEventListener("click", function () { downloadText("REG-06-Shubham-Traders.txt", "FORM GST REG-06 — REGISTRATION CERTIFICATE (Practice)\n\nGSTIN: 24ABCDE1234F1Z5\nLegal Name: Shubham Traders\nTrade Name: Shubham Traders\nConstitution: Proprietorship\nAddress: Shop No. 12, CG Road, Ahmedabad, Gujarat - 380009\nDate of Issue: 01-Apr-2026\n\nYe nakli certificate sirf practice ke liye hai."); okIn(q("p-cert-msg"), "<b>Certificate download ho gaya</b> — REG-06 ki practice copy. Asli portal par yahi PDF me milta hai."); });
-        if (q("p-amend-btn")) q("p-amend-btn").addEventListener("click", function () { var v = q("p-amend-val").value.trim(); if (!v) { errIn(q("p-amend-msg"), "<b>Error!</b> Nayii detail khaali hai — pehle nayi detail likho, tab amendment submit hoga. <b>(Error Code: REG-1401)</b>"); return; } var arn = makeArn(); okIn(q("p-amend-msg"), "<b>Amendment Application Submit ho gayi!</b><br />Application Reference Number (ARN): <span class='g-arn'>" + arn + "</span><br />Asli portal par officer verify karke REG-15 order se approval deta hai — status <b>Track Application Status</b> me isi ARN se dikhta hai."); });
+        if (q("p-amend-btn")) q("p-amend-btn").addEventListener("click", function () { var v = q("p-amend-val").value.trim(); if (!v) { errIn(q("p-amend-msg"), "<b>Error!</b> Nayii detail khaali hai — pehle nayi detail likho, tab amendment submit hoga. <b>(Error Code: REG-1401)</b>"); return; } var arn = makeArn(); okIn(q("p-amend-msg"), "<b>Amendment Application Submit ho gayi!</b><br />Application Reference Number (ARN): <span class='g-arn'>" + arn + "</span>" + arnDlBtn("Amendment of Registration (REG-14)", "Registration", arn) + "Asli portal par officer verify karke REG-15 order se approval deta hai — status <b>Track Application Status</b> me isi ARN se dikhta hai."); });
         if (q("p-qrmp-btn")) q("p-qrmp-btn").addEventListener("click", function () { okIn(q("p-qrmp-msg"), "<b>Practice me note ho gaya:</b> QRMP opt-in asli portal par quarter shuru hone se pehle hota hai. Job ke liye monthly filing hi sabse zyada chalti hai — isliye practice monthly par hi rakho."); });
         if (q("p-ch-btn")) q("p-ch-btn").addEventListener("click", function () { var tot = (parseFloat(q("p-ch-igst").value) || 0) + (parseFloat(q("p-ch-cgst").value) || 0) + (parseFloat(q("p-ch-sgst").value) || 0); if (tot <= 0) { errIn(q("p-ch-msg"), "<b>Error!</b> Challan ki total rakam 0 hai — bina rakam ke challan nahi banta. <b>(Error Code: PMT-0601)</b>"); return; } var cpin = "2411" + Math.floor(1000000000 + Math.random() * 9000000000); var cin = cpin + "00251"; okIn(q("p-ch-msg"), "<b>Challan (PMT-06) Generate ho gaya!</b><br />CPIN: <b>" + cpin + "</b> · CIN (payment ke baad): <b>" + cin + "</b><br />Total: <b>" + fmt(tot) + "</b> · Mode: " + esc(q("p-ch-mode").value) + "<br />Challan 15 din tak valid rehta hai. Asli portal par payment ke baad ye rakam <b>Electronic Cash Ledger</b> me dikhti hai."); });
         if (q("p-cpin-btn")) q("p-cpin-btn").addEventListener("click", function () { var v = q("p-cpin").value.trim(); if (!/^[0-9]{14}$/.test(v)) { errIn(q("p-cpin-msg"), "<b>Error!</b> CPIN pure <b>14 digit</b> ka number hota hai. Sahi CPIN daalo. <b>(Error Code: PMT-TRK-01)</b>"); return; } okIn(q("p-cpin-msg"), "CPIN <b>" + v + "</b> ka challan mila — Status: <b>Initiated / Paid</b> (practice). Asli portal par bank se confirm hone ke baad status 'Paid' aur CIN ke saath dikhta hai."); });
         if (q("p-hsn-btn")) q("p-hsn-btn").addEventListener("click", function () { var v = q("p-hsn-q").value.trim().toLowerCase(); if (!v) { errIn(q("p-hsn-msg"), "<b>Error!</b> Pehle HSN code ya item ka naam likho."); return; } var hits = HSN_DATA.filter(function (h) { return h.code.indexOf(v) === 0 || h.desc.toLowerCase().indexOf(v) >= 0; }); if (!hits.length) { errIn(q("p-hsn-msg"), "<b>Koi result nahi mila.</b> Practice database me sirf kuch aam code hain — 8517, 8471, 6205, 5208, 4820 try karo. Asli portal par 12,000+ HSN code milte hain."); q("p-hsn-res").innerHTML = ""; return; } q("p-hsn-msg").innerHTML = ""; var h = "<div class='tbl-scroll' style='margin-top:12px;'><table class='tbl'><tr><th>HSN / SAC Code</th><th>Description</th><th class='num'>GST Rate</th></tr>"; hits.forEach(function (x) { h += "<tr><td><b>" + x.code + "</b></td><td>" + x.desc + "</td><td class='num'>" + x.rate + "</td></tr>"; }); q("p-hsn-res").innerHTML = h + "</table></div>"; });
-        if (q("p-rf-btn")) q("p-rf-btn").addEventListener("click", function () { var arn = makeArn(); okIn(q("p-rf-msg"), "<b>Refund Application (RFD-01) ban gayi!</b><br />ARN: <span class='g-arn'>" + arn + "</span><br />Ground: " + esc(q("p-rf-ground").value) + "<br />Asli portal par officer documents check karke RFD-06 order se refund sanction karta hai — paisa seedha bank account me aata hai."); });
+        if (q("p-rf-btn")) q("p-rf-btn").addEventListener("click", function () { var arn = makeArn(); okIn(q("p-rf-msg"), "<b>Refund Application (RFD-01) ban gayi!</b><br />ARN: <span class='g-arn'>" + arn + "</span>" + arnDlBtn("Refund Application (RFD-01)", "November 2026", arn) + "Ground: " + esc(q("p-rf-ground").value) + "<br />Asli portal par officer documents check karke RFD-06 order se refund sanction karta hai — paisa seedha bank account me aata hai."); });
         if (q("p-rf-track-btn")) q("p-rf-track-btn").addEventListener("click", function () { var v = q("p-rf-arn").value.trim().toUpperCase(); if (!/^[A-Z0-9]{15}$/.test(v)) { errIn(q("p-rf-track-msg"), "<b>Error!</b> ARN 15 character ka hota hai. Sahi ARN daalo. <b>(Error Code: RFD-TRK-01)</b>"); return; } errIn(q("p-rf-track-msg"), "<b>Record Not Found!</b> Is ARN par koi refund application nahi mili — Shubham Traders ne abhi tak refund apply hi nahi kiya hai. <b>(Error Code: RFD-TRK-02)</b>"); });
         if (q("p-arn-btn")) q("p-arn-btn").addEventListener("click", function () {
           var v = q("p-arn").value.trim().toUpperCase();
@@ -1114,7 +1161,7 @@
           else if (v === S.g3Arn) found = ["GSTR-3B", "Nov 2026", "Filed ✓"];
           else if (v === S.g9Arn) found = ["GSTR-9", "FY 2026-27", "Filed ✓"];
           else if (v === S.g9cArn) found = ["GSTR-9C", "FY 2026-27", "Filed ✓"];
-          if (found) { okIn(q("p-arn-msg"), "<b>Application mil gayi!</b><br /><div class='tbl-scroll' style='margin-top:8px;'><table class='tbl'><tr><th>Form</th><th>Period</th><th>ARN</th><th>Status</th></tr><tr><td>" + found[0] + "</td><td>" + found[1] + "</td><td>" + v + "</td><td><b>" + found[2] + "</b></td></tr></table></div>"); }
+          if (found) { okIn(q("p-arn-msg"), "<b>Application mil gayi!</b><br /><div class='tbl-scroll' style='margin-top:8px;'><table class='tbl'><tr><th>Form</th><th>Period</th><th>ARN</th><th>Status</th></tr><tr><td>" + found[0] + "</td><td>" + found[1] + "</td><td>" + v + "</td><td><b>" + found[2] + "</b></td></tr></table></div>" + arnDlBtn(found[0], found[1], v)); }
           else errIn(q("p-arn-msg"), "<b>Invalid ARN / Record Not Found!</b> Is ARN par koi application nahi mili. Apne filed return ka sahi ARN daalo — ARN return file hone wali screen aur <b>View My Submissions</b> me milta hai. <b>(Error Code: TRK-1002)</b>");
         });
         if (q("p-ewb-btn")) q("p-ewb-btn").addEventListener("click", function () {
@@ -1329,15 +1376,15 @@
           S.g9Filed = true; S.g9Arn = makeArn();
           $("g9-status").textContent = "FILED ✓"; $("g9-status").className = "status filed";
           $("g9c-status").textContent = "NOT FILED"; $("g9c-status").className = "status ready";
-          okIn($("g-g9-result"), "<b>GSTR-9 Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9Arn + "</span><br />Ab GSTR-9C khul gaya hai — dashboard se use bhi file karke dekho.");
+          okIn($("g-g9-result"), "<b>GSTR-9 Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9Arn + "</span>" + arnDlBtn("GSTR-9", "FY 2026-27", S.g9Arn) + "Ab GSTR-9C khul gaya hai — dashboard se use bhi file karke dekho.");
         } else if (S.evcFor === "g9c") {
           S.g9cFiled = true; S.g9cArn = makeArn();
           $("g9c-status").textContent = "FILED ✓"; $("g9c-status").className = "status filed";
-          okIn($("g-g9c-result"), "<b>GSTR-9C Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9cArn + "</span><br />Saal ka poora kaam complete — GSTR-1, GSTR-3B, GSTR-9 aur GSTR-9C, chaaro file!");
+          okIn($("g-g9c-result"), "<b>GSTR-9C Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9cArn + "</span>" + arnDlBtn("GSTR-9C", "FY 2026-27", S.g9cArn) + "Saal ka poora kaam complete — GSTR-1, GSTR-3B, GSTR-9 aur GSTR-9C, chaaro file!");
         } else if (S.evcFor === "g1") {
           S.g1Filed = true; S.g1Arn = makeArn();
           $("g1-status").textContent = "FILED ✓"; $("g1-status").className = "status filed";
-          okIn($("g-g1-result"), "<b>GSTR-1 Filed Successfully!</b><br />Acknowledgement Reference Number (ARN):<br /><span class='g-arn'>" + S.g1Arn + "</span><br />Ab dashboard se <b>GSTR-3B</b> kholo.");
+          okIn($("g-g1-result"), "<b>GSTR-1 Filed Successfully!</b><br />Acknowledgement Reference Number (ARN):<br /><span class='g-arn'>" + S.g1Arn + "</span>" + arnDlBtn("GSTR-1", "November 2026", S.g1Arn) + "Ab dashboard se <b>GSTR-3B</b> kholo.");
           okIn($("g-dash-msg"), "<b>GSTR-1 file ho gaya</b> (ARN: " + S.g1Arn + "). Ab GSTR-3B bharo — tax ka hisaab aur ITC set-off wahan hoga.");
           setStep(4);
         } else {
@@ -1345,8 +1392,10 @@
           $("g3-status").textContent = "FILED ✓"; $("g3-status").className = "status filed";
           $("g-final-arns").innerHTML =
             "<p>GSTR-1 ARN: <span class='g-arn'>" + S.g1Arn + "</span></p>" +
+            arnDlBtn("GSTR-1", "November 2026", S.g1Arn, "Download GSTR-1 ARN Receipt") +
             "<p>GSTR-3B ARN: <span class='g-arn'>" + S.g3Arn + "</span></p>" +
-            "<p style='color:#5a6a7d;font-size:.9rem;'>Dono ARN nakli hain — sirf practice ke liye. Asli portal par bhi bilkul yahi screen aur yahi ARN format milta hai.</p>";
+            arnDlBtn("GSTR-3B", "November 2026", S.g3Arn, "Download GSTR-3B ARN Receipt") +
+            "<p style='color:#5a6a7d;font-size:.9rem;'>Dono ARN nakli hain — sirf practice ke liye. Asli portal par bhi bilkul yahi screen aur yahi ARN format milta hai. Upar wale button se har ARN ki <b>acknowledgement receipt download</b> ho jayegi — wahi receipt asli kaam me sambhal kar rakhte hain.</p>";
           $("g-final-card").classList.remove("hidden");
           scrollToEl($("g-final-card"));
           setStep(6);
