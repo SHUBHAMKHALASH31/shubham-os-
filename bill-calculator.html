@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Electricity Bill Calculator by Shubham — Gujarat (GERC Tariff)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f2f4f1;
+        --surface:#ffffff;
+        --surface-2:#eef1ee;
+        --ink:#16211b;
+        --ink-2:#46564d;
+        --muted:#6b7a70;
+        --line:#d8dfd9;
+        --line-strong:#bcc8be;
+        --primary:#0b5d43;
+        --primary-ink:#ffffff;
+        --primary-soft:#e3efe8;
+        --accent:#b97e14;
+        --accent-soft:#faf0da;
+        --danger:#b3261e;
+        --receipt-bg:#fbfcf9;
+        --shadow:0 1px 2px rgba(18,32,24,.06),0 4px 14px rgba(18,32,24,.05);
+        --radius:10px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0d1310;
+          --surface:#151e19;
+          --surface-2:#1b2620;
+          --ink:#e9efea;
+          --ink-2:#b7c4ba;
+          --muted:#8b9a90;
+          --line:#2a3830;
+          --line-strong:#3a4c41;
+          --primary:#2f9e73;
+          --primary-ink:#08130d;
+          --primary-soft:#1d2f27;
+          --accent:#d9a441;
+          --accent-soft:#2c2413;
+          --receipt-bg:#121a15;
+          --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+      *{box-sizing:border-box}
+      html{-webkit-text-size-adjust:100%}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px;line-height:1.5;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.5rem}
+      input[type="checkbox"]{width:1.25rem;height:1.25rem;accent-color:var(--primary)}
+      :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+      .wrap{max-width:1120px;margin:0 auto;padding:0 20px 64px}
+
+      /* ---------- Header ---------- */
+      header{border-bottom:1px solid var(--line);background:var(--surface)}
+      .header-in{max-width:1120px;margin:0 auto;padding:28px 20px 22px}
+      .meta-line{
+        font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.14em;
+        text-transform:uppercase;color:var(--primary);font-weight:600;margin:0 0 8px;
+        display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+      }
+      .meta-line .dot{color:var(--muted);letter-spacing:0}
+      h1{font-size:1.75rem;line-height:1.2;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+      .byline{margin:0 0 8px;font-size:.95rem;color:var(--ink-2)}
+      .byline strong{color:var(--primary);font-weight:700;letter-spacing:.01em}
+      .sub{color:var(--ink-2);margin:0;max-width:640px;font-size:.98rem}
+      .credit{margin:14px 2px 0;font-size:.85rem;color:var(--muted);text-align:center}
+      .credit strong{color:var(--ink);font-weight:600}
+      .receipt-by{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
+      .receipt-by strong{color:var(--primary);font-weight:600}
+
+      /* ---------- Layout ---------- */
+      .grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;margin-top:24px;align-items:start}
+      @media (max-width:900px){.grid{grid-template-columns:1fr}}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+      .card-pad{padding:22px}
+      .card h2{font-size:1.02rem;margin:0 0 4px;font-weight:600}
+      .card .hint{color:var(--muted);font-size:.86rem;margin:0 0 16px}
+
+      fieldset{border:0;margin:0 0 22px;padding:0}
+      fieldset:last-child{margin-bottom:0}
+      legend,.f-label{
+        font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+        color:var(--ink-2);margin:0 0 10px;padding:0;display:block;
+      }
+
+      /* Provider radio cards */
+      .provider-list{display:grid;gap:8px}
+      .provider-opt{display:block;cursor:pointer}
+      .provider-opt .opt-body{
+        display:flex;align-items:center;gap:12px;
+        border:1px solid var(--line-strong);border-radius:8px;padding:12px 14px;min-height:3.25rem;
+        transition:border-color .15s,background .15s;
+      }
+      .provider-opt input{
+        flex:none;width:1.2rem;height:1.2rem;margin:0;cursor:pointer;
+        accent-color:var(--primary);
+      }
+      .provider-opt .opt-main{flex:1}
+      .provider-opt .opt-name{font-weight:600;font-size:.95rem}
+      .provider-opt .opt-desc{color:var(--muted);font-size:.8rem}
+      .provider-opt:has(input:checked) .opt-body{border-color:var(--primary);background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary)}
+
+      /* Segmented control (buttons) */
+      .seg{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+      .seg-btn{
+        flex:1;appearance:none;border:0;border-right:1px solid var(--line);background:var(--surface);
+        color:var(--ink-2);font:inherit;font-size:.92rem;font-weight:500;cursor:pointer;
+        min-height:2.75rem;padding:8px 10px;text-align:center;
+      }
+      .seg-btn:last-child{border-right:0}
+      .seg-btn.is-active{background:var(--primary);color:var(--primary-ink);font-weight:600}
+      .seg-btn:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+
+      .row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:520px){.row-2{grid-template-columns:1fr}}
+      .field label{display:block;font-size:.88rem;font-weight:500;margin-bottom:6px}
+      .field .sub-label{font-size:.78rem;color:var(--muted);font-weight:400}
+      select,input[type="number"],input[type="text"]{
+        width:100%;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);
+        color:var(--ink);font:inherit;font-size:.98rem;padding:9px 12px;
+      }
+      select:focus,input:focus{border-color:var(--primary);outline:2px solid var(--primary-soft)}
+      .unit-input-wrap{display:flex;align-items:stretch;gap:10px}
+      .unit-input-wrap input{font-family:"IBM Plex Mono",monospace;font-size:1.25rem;font-weight:600;text-align:right}
+      .unit-suffix{
+        display:flex;align-items:center;padding:0 4px;color:var(--muted);
+        font-size:.85rem;white-space:nowrap;
+      }
+      input[type="range"]{width:100%;accent-color:var(--primary);min-height:2.5rem;cursor:pointer}
+      .range-marks{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.7rem;color:var(--muted);margin-top:-4px}
+
+      .switch-row{
+        display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;
+        padding:10px 14px;cursor:pointer;min-height:3rem;
+      }
+      .switch-row .sw-text{flex:1}
+      .switch-row .sw-title{font-weight:500;font-size:.94rem}
+      .switch-row .sw-desc{color:var(--muted);font-size:.8rem}
+
+      details.adv{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+      details.adv summary{
+        cursor:pointer;font-weight:600;font-size:.92rem;color:var(--primary);
+        display:flex;align-items:center;gap:8px;list-style:none;padding:4px 0;
+      }
+      details.adv summary::-webkit-details-marker{display:none}
+      details.adv summary::after{content:"▾";font-size:.8rem}
+      details.adv[open ] summary::after{content:"▴"}
+      details.adv .adv-body{padding-top:12px}
+      .note{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+      .note strong{color:var(--ink-2)}
+      .reading-summary{
+        margin-top:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);
+        padding:6px 14px;
+      }
+      .rs-row{
+        display:flex;justify-content:space-between;align-items:center;gap:14px;
+        padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem;color:var(--ink-2);
+      }
+      .rs-row:last-child{border-bottom:0}
+      .rs-row strong{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600;white-space:nowrap}
+      .projection{padding:16px 22px 14px;background:var(--accent-soft);border-bottom:1px dashed var(--line-strong)}
+      .projection .p-label{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 2px}
+      .projection .p-amount{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:600;line-height:1.15}
+      .projection .p-amount small{font-size:.95rem;color:var(--muted);font-weight:500}
+      .projection .p-basis{font-size:.82rem;color:var(--ink-2);margin:6px 0 0}
+
+      /* ---------- Result / receipt ---------- */
+      .result-card{position:sticky;top:16px;overflow:hidden}
+      @media (max-width:900px){.result-card{position:static}}
+      .result-head{padding:20px 22px 16px;border-bottom:1px dashed var(--line-strong);background:var(--receipt-bg)}
+      .result-head .r-label{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+      .total{font-family:"IBM Plex Mono",monospace;font-size:2.3rem;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+      .total small{font-size:1.1rem;color:var(--muted);font-weight:500}
+      .r-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      .chip{
+        font-size:.78rem;font-weight:500;background:var(--surface-2);border:1px solid var(--line);
+        border-radius:999px;padding:4px 10px;color:var(--ink-2);
+      }
+      .chip b{font-family:"IBM Plex Mono",monospace;color:var(--ink);font-weight:600}
+      .chip.amber{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
+      .breakdown{padding:8px 22px 18px;background:var(--receipt-bg)}
+      table{width:100%;border-collapse:collapse;font-size:.9rem}
+      .breakdown td,.breakdown th{padding:7px 0;vertical-align:top}
+      .breakdown .amt{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap;font-weight:500}
+      .breakdown .lbl{color:var(--ink-2)}
+      .breakdown .lbl .detail{display:block;font-size:.78rem;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+      .breakdown tr.subtotal td{border-top:1px solid var(--line-strong);font-weight:600;color:var(--ink)}
+      .breakdown tr.grand td{border-top:2px solid var(--ink);font-weight:700;font-size:1rem;color:var(--ink)}
+      .breakdown tr.grand .amt{font-size:1.05rem}
+      .slab-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--surface-2);margin:14px 0 6px;border:1px solid var(--line)}
+      .slab-bar div{height:100%}
+      .slab-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.75rem;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-bottom:6px}
+      .slab-legend .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+      .result-actions{padding:0 22px 20px;background:var(--receipt-bg);display:flex;gap:10px;flex-wrap:wrap}
+      .btn{
+        appearance:none;border:1px solid var(--primary);background:var(--primary);color:var(--primary-ink);
+        font:inherit;font-weight:600;font-size:.92rem;border-radius:8px;padding:10px 18px;cursor:pointer;min-height:2.75rem;
+      }
+      .btn.secondary{background:transparent;color:var(--primary)}
+      .btn:active{transform:translateY(1px)}
+      .copy-msg{font-size:.82rem;color:var(--primary);align-self:center;font-weight:500}
+
+      /* ---------- Lower sections ---------- */
+      .section{margin-top:24px}
+      .section .card-pad{padding:24px 22px}
+      .appliance-table{width:100%;border-collapse:collapse;font-size:.9rem}
+      .appliance-table th{
+        text-align:left;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+        font-weight:600;padding:8px 8px 8px 0;border-bottom:1px solid var(--line-strong);
+      }
+      .appliance-table td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+      .appliance-table th.num,.appliance-table td.num{text-align:right}
+      .appliance-table input{
+        width:76px;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:.88rem;
+        padding:6px 8px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);min-height:2.25rem;
+      }
+      .appliance-table .row-units{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right;white-space:nowrap}
+      @media (max-width:640px){
+        .appliance-table thead{display:none}
+        .appliance-table,.appliance-table tbody,.appliance-table tr,.appliance-table td{display:block;width:100%}
+        .appliance-table tr{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+        .appliance-table td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+        .appliance-table td::before{content:attr(data-lbl);font-size:.78rem;color:var(--muted);font-weight:500}
+        .appliance-table td.app-name{font-weight:600}
+        .appliance-table td.app-name::before{content:""}
+      }
+      .est-footer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:16px}
+      .est-total{font-size:1rem}
+      .est-total b{font-family:"IBM Plex Mono",monospace;font-size:1.3rem}
+
+      .tariff-table th{text-align:left;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--line-strong)}
+      .tariff-table td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+      .tariff-table .amt{font-family:"IBM Plex Mono",monospace;text-align:right;font-weight:500}
+      .tariff-table th:last-child,.tariff-table td:last-child{text-align:right;padding-right:0}
+      .steps{margin:0;padding-left:20px;color:var(--ink-2);font-size:.94rem}
+      .steps li{margin-bottom:8px}
+      .steps code,.formula{
+        font-family:"IBM Plex Mono",monospace;font-size:.85em;background:var(--surface-2);
+        padding:1px 6px;border-radius:4px;color:var(--ink);
+      }
+      .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+      @media (max-width:760px){.cols{grid-template-columns:1fr}}
+      footer{margin-top:28px;color:var(--muted);font-size:.83rem;line-height:1.6}
+      footer a{color:var(--primary)}
+      footer .disc{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;background:var(--surface)}
+      .hidden{display:none !important}
+      @media print{
+        body{background:#fff}
+        .no-print{display:none !important}
+        .grid{grid-template-columns:1fr}
+        .result-card{position:static;box-shadow:none}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-in">
+        <p class="meta-line"><span>Gujarat</span><span class="dot">·</span><span>GERC Tariff FY 2026–27</span><span class="dot">·</span><span>Rates effective 1 April 2026</span></p>
+        <h1>Electricity Bill Calculator</h1>
+        <p class="byline">by <strong>Shubham</strong></p>
+        <p class="sub">Estimate your monthly electricity bill using the official Gujarat tariff — slab-wise energy charges, fixed charges, fuel surcharge (FPPAS) and electricity duty, calculated the same way as on your bill.</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="grid">
+        <!-- ============ INPUTS ============ -->
+        <div class="card card-pad no-print">
+          <h2>Your connection</h2>
+          <p class="hint">Select your electricity provider and connection details. The estimate updates as you type.</p>
+
+          <fieldset>
+            <legend>Electricity provider</legend>
+            <div class="provider-list" id="providerList">
+              <label class="provider-opt">
+                <span class="opt-body">
+                  <input type="radio" name="provider" value="torrentAhd" checked />
+                  <span class="opt-main"><span class="opt-name">Torrent Power</span><br /><span class="opt-desc">Ahmedabad &amp; Gandhinagar</span></span>
+                  <span class="opt-desc">₹3.20 – ₹5.00 / unit</span>
+                </span>
+              </label>
+              <label class="provider-opt">
+                <span class="opt-body">
+                  <input type="radio" name="provider" value="torrentSurat" />
+                  <span class="opt-main"><span class="opt-name">Torrent Power</span><br /><span class="opt-desc">Surat</span></span>
+                  <span class="opt-desc">₹3.20 – ₹5.05 / unit</span>
+                </span>
+              </label>
+              <label class="provider-opt">
+                <span class="opt-body">
+                  <input type="radio" name="provider" value="state" />
+                  <span class="opt-main"><span class="opt-name">UGVCL / MGVCL / DGVCL / PGVCL</span><br /><span class="opt-desc">State DISCOMs — rest of Gujarat</span></span>
+                  <span class="opt-desc">₹3.05 – ₹5.20 / unit</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Consumer category</legend>
+            <div class="seg" role="group" aria-label="Consumer category">
+              <button type="button" class="seg-btn is-active" data-group="category" data-value="residential" aria-pressed="true">Residential (RGP)</button>
+              <button type="button" class="seg-btn" data-group="category" data-value="commercial" aria-pressed="false">Commercial (Non-RGP)</button>
+            </div>
+          </fieldset>
+
+          <div class="row-2" style="margin-bottom:22px">
+            <div class="field" id="areaField">
+              <label for="area">Area type</label>
+              <select id="area">
+                <option value="urban" selected>Urban</option>
+                <option value="rural">Rural (Gram Panchayat)</option>
+              </select>
+            </div>
+            <div class="field hidden" id="phaseField">
+              <label for="phase">Supply phase</label>
+              <select id="phase">
+                <option value="single" selected>Single phase</option>
+                <option value="three">Three phase</option>
+              </select>
+            </div>
+            <div class="field" id="loadField">
+              <label for="load">Connected / sanctioned load <span class="sub-label">(kW)</span></label>
+              <input type="number" id="load" value="3" min="0.5" max="100" step="0.5" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label for="period">Billing period</label>
+              <select id="period">
+                <option value="1" selected>Monthly (1 month)</option>
+                <option value="2">Bi-monthly (2 months)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="switch-row" id="bplRow" for="bpl">
+            <span class="sw-text">
+              <span class="sw-title">BPL household</span><br />
+              <span class="sw-desc">First 50 units per month at ₹1.50/unit, fixed charge ₹5/month</span>
+            </span>
+            <input type="checkbox" id="bpl" />
+          </label>
+
+          <fieldset style="margin-top:22px">
+            <legend>Consumption</legend>
+            <div class="seg" role="group" aria-label="Consumption entry mode" style="margin-bottom:14px">
+              <button type="button" class="seg-btn is-active" data-group="mode" data-value="units" aria-pressed="true">Enter units directly</button>
+              <button type="button" class="seg-btn" data-group="mode" data-value="readings" aria-pressed="false">From meter readings</button>
+            </div>
+
+            <div id="unitsMode">
+              <div class="unit-input-wrap">
+                <input type="number" id="units" value="250" min="0" max="100000" step="1" inputmode="numeric" aria-label="Units consumed in kWh" />
+                <span class="unit-suffix">units (kWh)</span>
+              </div>
+              <input type="range" id="unitsRange" min="0" max="1500" step="5" value="250" aria-label="Units slider" />
+              <div class="range-marks"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000</span><span>1500</span></div>
+            </div>
+
+            <div id="readingsMode" class="hidden">
+              <div class="row-2">
+                <div class="field">
+                  <label for="prevReading">Previous meter reading <span class="sub-label">(from last bill)</span></label>
+                  <input type="number" id="prevReading" value="12400" min="0" step="1" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="currReading">Current meter reading <span class="sub-label">(today)</span></label>
+                  <input type="number" id="currReading" value="12550" min="0" step="1" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="row-2" style="margin-top:14px">
+                <div class="field">
+                  <label for="daysElapsed">Days elapsed in this billing cycle</label>
+                  <input type="number" id="daysElapsed" value="18" min="1" max="62" step="1" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="cycleDays">Total days in billing cycle</label>
+                  <input type="number" id="cycleDays" value="30" min="1" max="62" step="1" inputmode="numeric" />
+                </div>
+              </div>
+              <div class="reading-summary" id="readingSummary">
+                <div class="rs-row"><span>Units consumed so far</span><strong id="rsUnits">150 units</strong></div>
+                <div class="rs-row"><span>Average daily consumption</span><strong id="rsPerDay">8.3 units / day</strong></div>
+                <div class="rs-row"><span>Projected units for the full cycle</span><strong id="rsProjected">250 units</strong></div>
+              </div>
+              <p class="note">The bill on the right is your <strong>running bill</strong> for the units consumed so far. The projected full-cycle bill below it assumes your daily consumption stays the same for the remaining days.</p>
+            </div>
+          </fieldset>
+
+          <details class="adv">
+            <summary>Fuel surcharge (FPPAS) settings</summary>
+            <div class="adv-body">
+              <div class="row-2">
+                <div class="field">
+                  <label for="fppasBase">Base FPPAS <span class="sub-label">(₹ / unit)</span></label>
+                  <input type="number" id="fppasBase" value="3.72" min="0" max="20" step="0.01" inputmode="decimal" />
+                </div>
+                <div class="field">
+                  <label for="fppasVar">Variable FPPAS <span class="sub-label">(%)</span></label>
+                  <input type="number" id="fppasVar" value="8" min="0" max="50" step="0.01" inputmode="decimal" />
+                </div>
+              </div>
+              <p class="note" id="fppasNote"></p>
+              <p class="note">FPPAS changes every quarter. For the closest match, copy the FPPAS rate printed on your last bill into these two fields.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- ============ RESULT ============ -->
+        <div class="card result-card" id="receipt">
+          <div class="result-head">
+            <p class="r-label" id="totalLabel">Estimated bill amount</p>
+            <div class="total"><small>₹</small><span id="totalAmt">0</span></div>
+            <div class="r-meta">
+              <span class="chip amber">Average cost <b id="avgCost">₹0.00</b> / unit</span>
+              <span class="chip"><b id="metaUnits">250</b> units · <span id="metaPeriod">1 month</span></span>
+              <span class="chip" id="metaProvider">Torrent Power — Ahmedabad</span>
+            </div>
+            <p class="receipt-by">Calculator by <strong>Shubham</strong></p>
+          </div>
+          <div class="projection hidden" id="projectionBox">
+            <p class="p-label">Projected full-cycle bill</p>
+            <div class="p-amount"><small>₹</small><span id="projAmt">0</span></div>
+            <p class="p-basis" id="projBasis"></p>
+          </div>
+          <div class="breakdown">
+            <div class="slab-bar" id="slabBar" aria-hidden="true"></div>
+            <div class="slab-legend" id="slabLegend"></div>
+            <table aria-label="Bill breakdown">
+              <tbody id="breakdownBody"></tbody>
+            </table>
+          </div>
+          <div class="result-actions no-print">
+            <button class="btn" id="copyBtn" type="button">Copy bill summary</button>
+            <span class="copy-msg" id="copyMsg" role="status"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ APPLIANCE ESTIMATOR ============ -->
+      <div class="section card card-pad no-print">
+        <h2>Estimate units from your appliances</h2>
+        <p class="hint">Not sure how many units you use? Adjust the quantity and daily hours for your appliances — the estimate assumes 30 days of use per month.</p>
+        <table class="appliance-table" aria-label="Appliance consumption estimator">
+          <thead>
+            <tr><th>Appliance</th><th class="num">Power (W)</th><th class="num">Qty</th><th class="num">Hours / day</th><th class="num">Units / month</th></tr>
+          </thead>
+          <tbody id="applianceBody"></tbody>
+        </table>
+        <div class="est-footer">
+          <div class="est-total">Estimated consumption: <b id="estUnits">0 units</b> per month</div>
+          <button class="btn" id="useEstBtn" type="button">Use this in the calculator</button>
+        </div>
+      </div>
+
+      <!-- ============ TARIFF & METHOD ============ -->
+      <div class="section card card-pad">
+        <div class="cols">
+          <div>
+            <h2 id="tariffTitle">Tariff applied</h2>
+            <p class="hint" id="tariffSub">GERC tariff schedule, effective 1 April 2026.</p>
+            <table class="tariff-table" aria-label="Tariff rates">
+              <thead><tr><th>Slab (units / month)</th><th>Rate</th></tr></thead>
+              <tbody id="tariffBody"></tbody>
+            </table>
+            <p class="note" id="tariffFixedNote"></p>
+            <h2 style="margin-top:26px">Quick reference — estimated monthly bill</h2>
+            <p class="hint">Residential connection with your current settings above.</p>
+            <table class="tariff-table" aria-label="Quick reference bills">
+              <thead><tr><th>Units / month</th><th>Estimated bill</th></tr></thead>
+              <tbody id="quickRefBody"></tbody>
+            </table>
+          </div>
+          <div>
+            <h2>How your bill is calculated</h2>
+            <p class="hint">The same sequence used on Gujarat electricity bills.</p>
+            <ol class="steps">
+              <li><strong>Energy charge</strong> — units are charged slab by slab (telescopic). Only the units inside a slab are charged at that slab's rate.</li>
+              <li><strong>Fixed charge</strong> — a flat monthly charge based on your phase (Torrent Power) or sanctioned load (state DISCOMs).</li>
+              <li><strong>Fuel surcharge (FPPAS)</strong> — a base charge per unit, plus a variable percentage: <span class="formula">Variable FPPAS = % × (Energy + Fixed + Base FPPAS)</span></li>
+              <li><strong>Electricity duty</strong> — charged by the Government of Gujarat on the total consumption charges: <span class="formula">Duty = Duty % × (Energy + Fixed + FPPAS)</span> — 15% for urban homes, 7.5% for rural (Gram Panchayat) homes, 20% for commercial connections.</li>
+              <li><strong>Total payable</strong> — consumption charges plus duty, rounded to the nearest rupee.</li>
+            </ol>
+            <p class="note">For a bi-monthly bill, the slab limits and the fixed charge are doubled; per-unit rates, FPPAS and duty stay the same.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div class="disc">
+          <strong>About this estimate.</strong> Rates are taken from the GERC tariff schedules effective 1 April 2026 and the FPPAS notices in force for December 2026 (Torrent Power Ahmedabad: base ₹3.72/unit + 8% variable, Oct–Dec 2026; Torrent Power Surat: base ₹2.44/unit + 14%, Oct–Dec 2026; state DISCOMs: base ₹2.45/unit + 3.99%, from July 2026). Electricity duty is as per the Gujarat Electricity Duty Act, 1958. The estimate excludes arrears, late payment charges, meter rent (where applicable), rebates and government subsidy adjustments, so a small difference from your actual bill is possible — matching the FPPAS values printed on your last bill brings it closest. This is an independent estimator, not an official DISCOM service.
+          <br /><br />
+          Sources:
+          <a href="https://gercin.org/viewdocument/dGFyaWZmc2NoZWR1bGVfcGRmXzE3ODYwOTcyNDZfMzIzMw==" target="_blank" rel="noopener">GERC Tariff Schedule — Torrent Power, Ahmedabad–Gandhinagar (w.e.f. 01.04.2026)</a> ·
+          <a href="https://gercin.org/viewdocument/dGFyaWZmc2NoZWR1bGVfcGRmXzE3ODYwOTcyNThfODA2Mw==" target="_blank" rel="noopener">GERC Tariff Schedule — Torrent Power, Surat (w.e.f. 01.04.2026)</a> ·
+          <a href="https://gercin.org/viewdocument/dGFyaWZmc2NoZWR1bGVfcGRmXzE3NjkwODM4OTJfMjQ0MQ==" target="_blank" rel="noopener">GERC Tariff Schedule — DGVCL, MGVCL, PGVCL &amp; UGVCL</a>
+        </div>
+        <p class="credit">Electricity Bill Calculator — Created by <strong>Shubham</strong></p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      var INR = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var INR0 = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+      function money(n){ return "₹" + INR.format(n); }
+      function clampNum(v, min, max, fallback){
+        v = parseFloat(v);
+        if (isNaN(v)) return fallback;
+        return Math.min(max, Math.max(min, v));
+      }
+
+      /* ---------------- Tariff data (GERC, effective 1 April 2026) ---------------- */
+      var PROVIDERS = {
+        torrentAhd: {
+          label: "Torrent Power — Ahmedabad & Gandhinagar",
+          short: "Torrent Power — Ahmedabad",
+          fppasBase: 3.72, fppasVar: 8.00,
+          fppasNote: "Current: base ₹3.72/unit + 8.00% variable — Torrent Power Ahmedabad, billing months October–December 2026.",
+          resSlabs: [ {upTo:50, rate:3.20}, {upTo:200, rate:3.95}, {upTo:Infinity, rate:5.00} ],
+          commRate: function(load){ return 4.60; },
+          commFixedBands: [ {upTo:5, rate:70}, {upTo:Infinity, rate:90} ]
+        },
+        torrentSurat: {
+          label: "Torrent Power — Surat",
+          short: "Torrent Power — Surat",
+          fppasBase: 2.44, fppasVar: 14.00,
+          fppasNote: "Current: base ₹2.44/unit + 14.00% variable — Torrent Power Surat, billing months October–December 2026.",
+          resSlabs: [ {upTo:50, rate:3.20}, {upTo:100, rate:3.65}, {upTo:250, rate:4.25}, {upTo:Infinity, rate:5.05} ],
+          commRate: function(load){ return load <= 10 ? 4.35 : 4.55; },
+          commFixedBands: [ {upTo:10, rate:70}, {upTo:Infinity, rate:90} ]
+        },
+        state: {
+          label: "UGVCL / MGVCL / DGVCL / PGVCL (State DISCOMs)",
+          short: "State DISCOM (UGVCL / MGVCL / DGVCL / PGVCL)",
+          fppasBase: 2.45, fppasVar: 3.99,
+          fppasNote: "Current: base ₹2.45/unit + 3.99% variable — GUVNL FPPAS for all four state DISCOMs, from 1 July 2026.",
+          resSlabsUrban: [ {upTo:50, rate:3.05}, {upTo:100, rate:3.50}, {upTo:250, rate:4.15}, {upTo:Infinity, rate:5.20} ],
+          resSlabsRural: [ {upTo:50, rate:2.65}, {upTo:100, rate:3.10}, {upTo:250, rate:3.75}, {upTo:Infinity, rate:4.90} ],
+          commRate: function(load){ return load <= 10 ? 4.35 : 4.65; },
+          commFixedBands: [ {upTo:10, rate:50}, {upTo:Infinity, rate:85} ]
+        }
+      };
+      var SLAB_COLORS = ["#0b5d43", "#2f9e73", "#7ab648", "#d9a441", "#b3261e"];
+
+      /* ---------------- Element refs ---------------- */
+      function el(id){ return document.getElementById(id); }
+      var unitsInput = el("units"), unitsRange = el("unitsRange");
+      var prevReading = el("prevReading"), currReading = el("currReading");
+      var loadInput = el("load"), fppasBaseInput = el("fppasBase"), fppasVarInput = el("fppasVar");
+
+      function selected(name){
+        var n = document.querySelector('input[name="' + name + '"]:checked');
+        return n ? n.value : "";
+      }
+
+      /* Segmented controls are buttons; their state lives here. */
+      var uiState = { category: "residential", mode: "units" };
+      function setSeg(group, value){
+        uiState[group] = value;
+        document.querySelectorAll('.seg-btn[data-group="' + group + '"]').forEach(function(b){
+          var on = b.getAttribute("data-value") === value;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+
+      /* ---------------- Core calculation ---------------- */
+      // Returns full bill object. Mirrors the DISCOM sequence:
+      // energy (telescopic) + fixed + base FPPAS + variable FPPAS = consumption charges; duty on that; total rounded.
+      function computeBill(opts){
+        var P = PROVIDERS[opts.provider];
+        var months = opts.months;
+        var units = opts.units;
+        var rows = [];
+        var energy = 0;
+
+        if (opts.category === "residential") {
+          var slabs = (opts.provider === "state")
+            ? (opts.area === "rural" ? P.resSlabsRural : P.resSlabsUrban)
+            : P.resSlabs;
+          var eff = slabs.map(function(s, i){
+            return { upTo: s.upTo, rate: (opts.bpl && i === 0) ? 1.50 : s.rate, bplRate: (opts.bpl && i === 0) };
+          });
+          var remaining = units;
+          eff.forEach(function(s, i){
+            if (remaining <= 0) return;
+            var slabWidth = (s.upTo === Infinity) ? Infinity : (s.upTo - (i === 0 ? 0 : eff[i-1].upTo)) * months;
+            var inSlab = Math.min(remaining, slabWidth);
+            if (inSlab > 0) {
+              var amt = inSlab * s.rate;
+              energy += amt;
+              var from = (i === 0 ? 1 : eff[i-1].upTo * months + 1);
+              var to = (s.upTo === Infinity) ? null : s.upTo * months;
+              rows.push({
+                label: "Energy — slab " + (i + 1) + (s.bplRate ? " (BPL)" : ""),
+                detail: inSlab + " units × ₹" + s.rate.toFixed(2) + "  ·  units " + from + (to ? "–" + to : " onwards"),
+                amount: amt, slabIndex: i, slabUnits: inSlab
+              });
+              remaining -= inSlab;
+            }
+          });
+        } else {
+          var rate = P.commRate(opts.load);
+          energy = units * rate;
+          if (units > 0) {
+            rows.push({
+              label: "Energy — commercial (flat rate)",
+              detail: units + " units × ₹" + rate.toFixed(2),
+              amount: energy, slabIndex: 0, slabUnits: units
+            });
+          }
+        }
+
+        // Fixed charge
+        var fixedMonthly, fixedDetail;
+        if (opts.category === "residential") {
+          if (opts.bpl) { fixedMonthly = 5; fixedDetail = "BPL household — ₹5/month"; }
+          else if (opts.provider === "state") {
+            var L = opts.load;
+            fixedMonthly = L <= 2 ? 15 : (L <= 4 ? 25 : (L <= 6 ? 45 : 70));
+            fixedDetail = "Load " + (L <= 2 ? "up to 2 kW" : (L <= 4 ? "above 2–4 kW" : (L <= 6 ? "above 4–6 kW" : "above 6 kW"))) + " — ₹" + fixedMonthly + "/month";
+          } else {
+            fixedMonthly = opts.phase === "three" ? 65 : 25;
+            fixedDetail = (opts.phase === "three" ? "Three phase" : "Single phase") + " — ₹" + fixedMonthly + "/month";
+          }
+        } else {
+          var bands = P.commFixedBands, prevKw = 0, perMonth = 0, parts = [];
+          bands.forEach(function(b){
+            if (opts.load <= prevKw) return;
+            var kw = (b.upTo === Infinity) ? (opts.load - prevKw) : Math.min(opts.load, b.upTo) - prevKw;
+            if (kw > 0) { perMonth += kw * b.rate; parts.push(kw + " kW × ₹" + b.rate); }
+            prevKw = b.upTo;
+          });
+          fixedMonthly = perMonth;
+          fixedDetail = parts.join(" + ") + " per month";
+        }
+        var fixed = fixedMonthly * months;
+
+        // FPPAS
+        var baseFppas = units * opts.fppasBase;
+        var varFppas = (opts.fppasVar / 100) * (energy + fixed + baseFppas);
+
+        var subtotal = energy + fixed + baseFppas + varFppas;
+
+        // Duty
+        var dutyPct;
+        if (opts.category === "commercial") dutyPct = 20;
+        else if (opts.provider === "state" && opts.area === "rural") dutyPct = 7.5;
+        else dutyPct = 15;
+        var duty = (dutyPct / 100) * subtotal;
+
+        var total = Math.round(subtotal + duty);
+        return {
+          rows: rows, energy: energy, fixed: fixed, fixedDetail: fixedDetail,
+          baseFppas: baseFppas, varFppas: varFppas, subtotal: subtotal,
+          duty: duty, dutyPct: dutyPct, total: total, units: units, months: months
+        };
+      }
+
+      function currentOpts(){
+        var units;
+        if (uiState.mode === "readings") {
+          units = Math.max(0, (parseFloat(currReading.value) || 0) - (parseFloat(prevReading.value) || 0));
+        } else {
+          units = clampNum(unitsInput.value, 0, 100000, 0);
+        }
+        var cycleDays = clampNum(el("cycleDays").value, 1, 62, 30);
+        var daysElapsed = Math.min(clampNum(el("daysElapsed").value, 1, 62, 1), cycleDays);
+        return {
+          provider: selected("provider"),
+          category: uiState.category,
+          mode: uiState.mode,
+          area: el("area").value,
+          phase: el("phase").value,
+          load: clampNum(loadInput.value, 0.5, 100, 3),
+          months: parseInt(el("period").value, 10) || 1,
+          bpl: el("bpl").checked,
+          units: Math.round(units),
+          daysElapsed: daysElapsed,
+          cycleDays: cycleDays,
+          fppasBase: clampNum(fppasBaseInput.value, 0, 20, 0),
+          fppasVar: clampNum(fppasVarInput.value, 0, 50, 0)
+        };
+      }
+
+      /* Projection for meter-reading mode: scale units consumed so far to the full cycle. */
+      function projectedBill(opts){
+        var perDay = opts.daysElapsed > 0 ? opts.units / opts.daysElapsed : 0;
+        var projUnits = Math.round(perDay * opts.cycleDays);
+        var projMonths = opts.cycleDays > 31 ? 2 : 1;
+        var bill = computeBill(Object.assign({}, opts, { units: projUnits, months: projMonths }));
+        return { perDay: perDay, projUnits: projUnits, bill: bill };
+      }
+
+      /* ---------------- Rendering ---------------- */
+      function render(){
+        var opts = currentOpts();
+        var P = PROVIDERS[opts.provider];
+        var bill = computeBill(opts);
+
+        // Field visibility
+        var isState = opts.provider === "state";
+        var isRes = opts.category === "residential";
+        el("areaField").classList.toggle("hidden", !(isState && isRes));
+        el("phaseField").classList.toggle("hidden", !(!isState && isRes));
+        el("loadField").classList.toggle("hidden", !isState && isRes);
+        el("bplRow").classList.toggle("hidden", !isRes);
+        var isReadings = opts.mode === "readings";
+        el("readingsMode").classList.toggle("hidden", !isReadings);
+        el("unitsMode").classList.toggle("hidden", isReadings);
+
+        // Meter-reading summary + projection
+        var proj = null;
+        if (isReadings) {
+          proj = projectedBill(opts);
+          el("rsUnits").textContent = INR0.format(bill.units) + " units";
+          el("rsPerDay").textContent = proj.perDay.toFixed(1) + " units / day";
+          el("rsProjected").textContent = INR0.format(proj.projUnits) + " units";
+          el("projAmt").textContent = INR0.format(proj.bill.total);
+          el("projBasis").textContent = "Based on " + INR0.format(bill.units) + " units used in " + opts.daysElapsed +
+            (opts.daysElapsed === 1 ? " day" : " days") + " (" + proj.perDay.toFixed(1) + " units/day), projected to " +
+            INR0.format(proj.projUnits) + " units over the full " + opts.cycleDays + "-day cycle.";
+          el("projectionBox").classList.remove("hidden");
+        } else {
+          el("projectionBox").classList.add("hidden");
+        }
+
+        // Result head
+        el("totalLabel").textContent = isReadings ? "Running bill — units consumed so far" : "Estimated bill amount";
+        el("totalAmt").textContent = INR0.format(bill.total);
+        el("avgCost").textContent = bill.units > 0 ? money(bill.total / bill.units) : "₹0.00";
+        el("metaUnits").textContent = INR0.format(bill.units);
+        el("metaPeriod").textContent = bill.months === 2 ? "2 months" : "1 month";
+        el("metaProvider").textContent = P.short + (isRes ? " · Residential" : " · Commercial");
+
+        // Breakdown rows
+        var html = "";
+        bill.rows.forEach(function(r){
+          html += '<tr><td class="lbl">' + r.label + '<span class="detail">' + r.detail + '</span></td><td class="amt">' + money(r.amount) + '</td></tr>';
+        });
+        if (bill.rows.length === 0) {
+          html += '<tr><td class="lbl">Energy charge<span class="detail">0 units</span></td><td class="amt">₹0.00</td></tr>';
+        }
+        html += '<tr><td class="lbl">Fixed charge<span class="detail">' + bill.fixedDetail + (bill.months === 2 ? " × 2 months" : "") + '</span></td><td class="amt">' + money(bill.fixed) + '</td></tr>';
+        html += '<tr><td class="lbl">Fuel surcharge — base FPPAS<span class="detail">' + bill.units + ' units × ₹' + opts.fppasBase.toFixed(2) + '</span></td><td class="amt">' + money(bill.baseFppas) + '</td></tr>';
+        html += '<tr><td class="lbl">Fuel surcharge — variable FPPAS<span class="detail">' + opts.fppasVar.toFixed(2) + '% of energy + fixed + base FPPAS</span></td><td class="amt">' + money(bill.varFppas) + '</td></tr>';
+        html += '<tr class="subtotal"><td class="lbl">Consumption charges</td><td class="amt">' + money(bill.subtotal) + '</td></tr>';
+        html += '<tr><td class="lbl">Electricity duty<span class="detail">' + bill.dutyPct + '% of consumption charges</span></td><td class="amt">' + money(bill.duty) + '</td></tr>';
+        html += '<tr class="grand"><td>Total payable (rounded)</td><td class="amt">' + money(bill.total) + '</td></tr>';
+        el("breakdownBody").innerHTML = html;
+
+        // Slab bar + legend
+        var barHtml = "", legendHtml = "";
+        if (bill.units > 0) {
+          bill.rows.forEach(function(r){
+            var pct = (r.slabUnits / bill.units) * 100;
+            var color = SLAB_COLORS[r.slabIndex % SLAB_COLORS.length];
+            barHtml += '<div style="width:' + pct + '%;background:' + color + '"></div>';
+            legendHtml += '<span><span class="sw" style="background:' + color + '"></span>' + r.slabUnits + ' units</span>';
+          });
+        }
+        el("slabBar").innerHTML = barHtml;
+        el("slabLegend").innerHTML = legendHtml;
+
+        renderTariff(opts);
+        renderQuickRef(opts);
+      }
+
+      function renderTariff(opts){
+        var P = PROVIDERS[opts.provider];
+        var isRes = opts.category === "residential";
+        el("tariffTitle").textContent = "Tariff applied — " + P.label;
+        var html = "";
+        if (isRes) {
+          var slabs = (opts.provider === "state")
+            ? (opts.area === "rural" ? P.resSlabsRural : P.resSlabsUrban)
+            : P.resSlabs;
+          var prev = 0;
+          slabs.forEach(function(s, i){
+            var range = (s.upTo === Infinity) ? ("Above " + prev) : ((prev === 0 ? "First " + s.upTo : (prev + 1) + " – " + s.upTo));
+            var rate = (opts.bpl && i === 0) ? 1.50 : s.rate;
+            html += "<tr><td>" + range + " units</td><td class='amt'>₹" + rate.toFixed(2) + " / unit</td></tr>";
+            prev = s.upTo;
+          });
+          el("tariffSub").textContent = "Rate: RGP" + (opts.provider === "state" && opts.area === "rural" ? " (Rural)" : "") + " — GERC tariff schedule, effective 1 April 2026. Slabs are telescopic.";
+          el("tariffFixedNote").textContent = opts.provider === "state"
+            ? "Fixed charge by sanctioned load: ₹15/month up to 2 kW · ₹25 above 2–4 kW · ₹45 above 4–6 kW · ₹70 above 6 kW · ₹5 for BPL households."
+            : "Fixed charge: ₹25/month single phase · ₹65/month three phase · ₹5/month for BPL households. BPL: first 50 units/month at ₹1.50/unit, remaining units at RGP rates.";
+        } else {
+          html += "<tr><td>All units (flat rate)</td><td class='amt'>₹" + P.commRate(opts.load).toFixed(2) + " / unit</td></tr>";
+          el("tariffSub").textContent = "Rate: Non-RGP (commercial) — GERC tariff schedule, effective 1 April 2026.";
+          var bandTxt = P.commFixedBands.map(function(b, i){
+            var from = i === 0 ? 0 : P.commFixedBands[i-1].upTo;
+            return "₹" + b.rate + "/kW/month " + (b.upTo === Infinity ? ("above " + from + " kW") : (i === 0 ? ("up to " + b.upTo + " kW") : ("for " + (from + 1) + "–" + b.upTo + " kW")));
+          }).join(" · ");
+          el("tariffFixedNote").textContent = "Fixed charge: " + bandTxt + ". Electricity duty: 20%.";
+        }
+        el("tariffBody").innerHTML = html;
+      }
+
+      function renderQuickRef(opts){
+        var base = Object.assign({}, opts, { months: 1, category: "residential" });
+        var levels = [50, 100, 200, 300, 500, 1000];
+        var html = "";
+        levels.forEach(function(u){
+          var b = computeBill(Object.assign({}, base, { units: u }));
+          html += "<tr><td>" + u + " units</td><td class='amt'>" + money(b.total) + "</td></tr>";
+        });
+        el("quickRefBody").innerHTML = html;
+      }
+
+      /* ---------------- Events ---------------- */
+      document.querySelectorAll('input[name="provider"]').forEach(function(r){
+        r.addEventListener("change", function(){
+          var P = PROVIDERS[r.value];
+          fppasBaseInput.value = P.fppasBase.toFixed(2);
+          fppasVarInput.value = P.fppasVar.toFixed(2);
+          el("fppasNote").textContent = P.fppasNote;
+          render();
+        });
+      });
+      document.querySelectorAll(".seg-btn").forEach(function(b){
+        b.addEventListener("click", function(){
+          setSeg(b.getAttribute("data-group"), b.getAttribute("data-value"));
+          render();
+        });
+      });
+      ["area", "phase", "period"].forEach(function(id){ el(id).addEventListener("change", render); });
+      ["load", "fppasBase", "fppasVar", "prevReading", "currReading", "daysElapsed", "cycleDays"].forEach(function(id){
+        el(id).addEventListener("input", render);
+      });
+      el("bpl").addEventListener("change", render);
+
+      unitsInput.addEventListener("input", function(){
+        var v = clampNum(unitsInput.value, 0, 100000, 0);
+        unitsRange.value = Math.min(1500, v);
+        render();
+      });
+      unitsRange.addEventListener("input", function(){
+        unitsInput.value = unitsRange.value;
+        render();
+      });
+
+      el("copyBtn").addEventListener("click", function(){
+        var opts = currentOpts();
+        var bill = computeBill(opts);
+        var P = PROVIDERS[opts.provider];
+        var lines = [];
+        lines.push("Electricity Bill Estimate by Shubham — Gujarat");
+        lines.push("Provider: " + P.label);
+        lines.push("Category: " + (opts.category === "residential" ? "Residential (RGP)" : "Commercial (Non-RGP)"));
+        lines.push("Consumption: " + bill.units + " units over " + bill.months + (bill.months === 2 ? " months" : " month"));
+        if (opts.mode === "readings") {
+          var pj = projectedBill(opts);
+          lines.push("Meter readings: " + (parseFloat(el("prevReading").value) || 0) + " → " + (parseFloat(el("currReading").value) || 0) +
+            " · " + opts.daysElapsed + " of " + opts.cycleDays + " days elapsed");
+          lines.push("Running bill so far: " + money(bill.total));
+          lines.push("Projected full-cycle bill: " + money(pj.bill.total) + " (projected " + pj.projUnits + " units)");
+        }
+        lines.push("--------------------------------");
+        bill.rows.forEach(function(r){ lines.push(r.label + ": " + money(r.amount) + " (" + r.detail + ")"); });
+        lines.push("Fixed charge: " + money(bill.fixed));
+        lines.push("FPPAS (base + variable): " + money(bill.baseFppas + bill.varFppas));
+        lines.push("Consumption charges: " + money(bill.subtotal));
+        lines.push("Electricity duty (" + bill.dutyPct + "%): " + money(bill.duty));
+        lines.push("TOTAL PAYABLE: " + money(bill.total));
+        lines.push("Average cost: " + (bill.units > 0 ? money(bill.total / bill.units) : "₹0.00") + " per unit");
+        lines.push("Estimate only — GERC tariff effective 1 April 2026. Actual bill may differ slightly.");
+        var text = lines.join("\n");
+        function done(){ el("copyMsg").textContent = "Copied."; setTimeout(function(){ el("copyMsg").textContent = ""; }, 2500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      /* ---------------- Appliance estimator ---------------- */
+      var APPLIANCES = [
+        { name: "Ceiling Fan", watts: 75, qty: 3, hrs: 12 },
+        { name: "LED Bulb / Light", watts: 12, qty: 6, hrs: 6 },
+        { name: "Television (LED)", watts: 80, qty: 1, hrs: 5 },
+        { name: "Refrigerator", watts: 150, qty: 1, hrs: 10 },
+        { name: "Air Conditioner (1.5 Ton)", watts: 1500, qty: 1, hrs: 8 },
+        { name: "Air Cooler", watts: 200, qty: 0, hrs: 6 },
+        { name: "Washing Machine", watts: 500, qty: 1, hrs: 1 },
+        { name: "Water Heater (Geyser)", watts: 2000, qty: 1, hrs: 1 },
+        { name: "Microwave Oven", watts: 1200, qty: 1, hrs: 0.5 },
+        { name: "Water Pump (Motor)", watts: 750, qty: 1, hrs: 1 }
+      ];
+      var appBody = el("applianceBody");
+      APPLIANCES.forEach(function(a, i){
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td class="app-name">' + a.name + '</td>' +
+          '<td class="num" data-lbl="Power (W)"><input type="number" min="0" step="1" value="' + a.watts + '" data-i="' + i + '" data-f="watts" aria-label="' + a.name + ' power in watts" /></td>' +
+          '<td class="num" data-lbl="Quantity"><input type="number" min="0" step="1" value="' + a.qty + '" data-i="' + i + '" data-f="qty" aria-label="' + a.name + ' quantity" /></td>' +
+          '<td class="num" data-lbl="Hours / day"><input type="number" min="0" max="24" step="0.5" value="' + a.hrs + '" data-i="' + i + '" data-f="hrs" aria-label="' + a.name + ' hours per day" /></td>' +
+          '<td class="row-units" data-lbl="Units / month" id="appUnits' + i + '">0</td>';
+        appBody.appendChild(tr);
+      });
+      function applianceUnits(a){ return a.watts * a.qty * a.hrs * 30 / 1000; }
+      function renderAppliances(){
+        var total = 0;
+        APPLIANCES.forEach(function(a, i){
+          var u = applianceUnits(a);
+          total += u;
+          el("appUnits" + i).textContent = u.toFixed(1);
+        });
+        el("estUnits").textContent = Math.round(total) + " units";
+        return Math.round(total);
+      }
+      appBody.addEventListener("input", function(e){
+        var t = e.target;
+        if (t.tagName !== "INPUT") return;
+        var a = APPLIANCES[parseInt(t.getAttribute("data-i"), 10)];
+        var f = t.getAttribute("data-f");
+        a[f] = clampNum(t.value, 0, f === "hrs" ? 24 : 100000, 0);
+        renderAppliances();
+      });
+      el("useEstBtn").addEventListener("click", function(){
+        var total = renderAppliances();
+        setSeg("mode", "units");
+        unitsInput.value = total;
+        unitsRange.value = Math.min(1500, total);
+        el("period").value = "1";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* ---------------- Init ---------------- */
+      el("fppasNote").textContent = PROVIDERS.torrentAhd.fppasNote;
+      renderAppliances();
+      render();
+    </script>
+  </body>
+</html>
