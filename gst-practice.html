@@ -155,6 +155,31 @@
       .g-steps span { padding: 5px 11px; border-radius: 999px; background: #dde5ee; color: #37475a; }
       .g-steps span.on { background: #17356b; color: #fff; font-weight: 700; }
       .g-steps span.done { background: #2e7d46; color: #fff; }
+      /* --- Original-portal style chrome (practice) --- */
+      .g-govbar { background: #fff; color: #333; font-size: .78rem; padding: 5px 16px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #d5dbe4; }
+      .g-govbar b { color: #17356b; }
+      .g-govbar .right { margin-left: auto; display: flex; gap: 12px; color: #5a6a7d; }
+      .g-practice-strip { background: #b02a21; color: #fff; text-align: center; font-weight: 700; font-size: .85rem; letter-spacing: .04em; padding: 6px 10px; }
+      .g-emblem { width: 52px; height: 52px; border-radius: 50%; background: #fff; color: #17356b; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .95rem; border: 3px solid #f4901e; flex: none; }
+      .g-topbar2 { background: #032e61; }
+      .g-menubar { background: #fff; border-bottom: 3px solid #f4901e; display: flex; flex-wrap: wrap; padding: 0 10px; }
+      .g-menubar span { padding: 9px 13px; font-size: .9rem; color: #17356b; font-weight: 600; }
+      .g-menubar span.on { background: #17356b; color: #fff; }
+      .g-filter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+      @media (max-width: 720px) { .g-filter { grid-template-columns: 1fr 1fr; } }
+      .g-filter label { display: block; font-size: .82rem; font-weight: 700; color: #37475a; margin-bottom: 4px; }
+      .g-filter select { width: 100%; padding: 8px; border: 1px solid #a9b7c6; border-radius: 4px; background: #fff; color: #1c2733; font-size: .95rem; }
+      .g-tiles-all { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 900px) { .g-tiles-all { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 600px) { .g-tiles-all { grid-template-columns: 1fr; } }
+      .g-tile .th.blue { background: #1a6bb5; } .g-tile .th.purple { background: #6a4fa3; }
+      .g-tile .th.teal { background: #0e7a7b; } .g-tile .th.orange { background: #b3540a; }
+      .g-tile .th.grey { background: #5a6a7d; } .g-tile .th.green2 { background: #2e7d46; }
+      .g-tile .status.na { background: #eceff3; color: #5a6a7d; }
+      .g-tile .status.gen { background: #e3f0fb; color: #155a99; }
+      .g-sec-head { background: #17356b; color: #fff; padding: 9px 14px; font-weight: 700; border-radius: 6px 6px 0 0; font-size: 1rem; }
+      .g-breadcrumb { font-size: .85rem; color: #5a6a7d; margin-bottom: 12px; }
+      .g-breadcrumb b { color: #17356b; }
     </style>
   </head>
   <body>
@@ -178,7 +203,7 @@
         <a class="opt-card gst" href="?view=gst" target="_blank" rel="noopener">
           <span class="opt-tag">Option 2 · Naye tab me khulega</span>
           <h2>GST Return Bharo (Practice)</h2>
-          <p>gst.gov.in jaisi nakli portal screen — login, dashboard, GSTR-1 aur GSTR-3B.
+          <p>gst.gov.in jaisi <b>same-to-same nakli portal screen</b> — login, Returns Dashboard aur <b>saare returns: GSTR-1, 2A, 2B, 3B, 4, 5, 6, 7, 8, 9, 9C, CMP-08</b>.
           Tally wali JSON upload karo, return bharo, EVC se file karo aur <b>nakli ARN number</b> pao.</p>
           <span class="go">GST Portal kholo →</span>
         </a>
@@ -191,6 +216,7 @@
           <li><b>GST Portal tab</b> kholo <span>→ practice login karo (GSTIN aur captcha neeche wale hisaab se).</span></li>
           <li><b>GSTR-1</b> me wahi JSON upload karo <span>→ summary check karke Submit → EVC se File karo.</span></li>
           <li><b>GSTR-3B</b> bharo <span>→ tax ka hisaab, ITC set-off, cash payment, phir File — ARN mil jayega.</span></li>
+          <li><b>Baaki saare return</b> bhi dashboard par hain <span>→ GSTR-2A/2B dekho, GSTR-9 aur 9C file karo, aur GSTR-4/5/6/7/8 kholke dekho ki wo kis par lagu hote hain.</span></li>
         </ol>
       </div>
       <p class="home-note">Dono option naye tab me khulte hain, to Tally aur GST portal side-by-side khule rakh sakte ho — bilkul asli kaam ki tarah.
@@ -317,6 +343,8 @@
           <li class="head">REPORTS</li>
           <li><button data-tgo="gstr1">GST Reports — GSTR-1 <span class="k">G</span></button></li>
           <li><button data-tgo="itc">GST Reports — ITC / GSTR-2B <span class="k">2</span></button></li>
+          <li><button data-tgo="itc">GST Reports — GSTR-3B Summary <span class="k">3</span></button></li>
+          <li><button data-tgo="gstr1">GST Reports — GSTR-9 (Annual) <span class="k">9</span></button></li>
           <li class="head">QUIT</li>
           <li><button data-tgo="gateway">Back to Gateway <span class="k">Esc</span></button></li>
         </ul>
@@ -327,12 +355,16 @@
 
   <!-- ================= GST PORTAL ================= -->
   <div id="view-gst" class="app gst-app hidden">
+    <div class="g-govbar"><span><b>भारत सरकार</b> · Government of India</span><span>Ministry of Finance · Department of Revenue</span><span class="right"><span>Skip to Main Content</span><span>English ▾</span><span>A- A A+</span></span></div>
+    <div class="g-practice-strip">⚠ PRACTICE PORTAL — Ye asli gst.gov.in NAHI hai · Sab data nakli hai · Sirf seekhne ke liye</div>
     <div class="g-tri"></div>
-    <div class="g-topbar">
-      <div class="g-title">Goods and Services Tax<small>Practice Portal — ye asli gst.gov.in nahi hai, sab nakli hai</small></div>
+    <div class="g-topbar g-topbar2">
+      <div class="g-emblem">GST</div>
+      <div class="g-title">Goods and Services Tax<small>Government of India, States and Union Territories</small></div>
       <div class="g-user" id="g-userbox">Not Logged In</div>
     </div>
-    <div class="g-nav"><span class="on">Home</span><span>Services</span><span>Returns</span><span>Payments</span><span>Help</span></div>
+    <div class="g-menubar"><span class="on">Home</span><span>Services</span><span>GST Law</span><span>Downloads</span><span>Search Taxpayer</span><span>Help &amp; Taxpayer Facilities</span><span>e-Way Bill System</span><span>New Return (Trial)</span></div>
+    <div class="g-nav"><span class="on">Dashboard</span><span>Registration</span><span>Returns</span><span>Payments</span><span>User Services</span><span>Refunds</span><span>e-Way Bill</span><span>Track Application Status</span></div>
 
     <div class="g-main">
 
@@ -367,23 +399,73 @@
           <span data-step="1">1 · Login</span><span data-step="2">2 · GSTR-1 Upload</span><span data-step="3">3 · GSTR-1 File</span><span data-step="4">4 · GSTR-3B</span><span data-step="5">5 · Dono Filed ✓</span>
         </div>
         <div id="g-dash-msg"></div>
+        <div class="g-breadcrumb">Dashboard › Returns › <b>Returns Dashboard</b></div>
         <div class="g-card">
-          <h2>Returns Dashboard — Shubham Traders (24ABCDE1234F1Z5)</h2>
-          <p class="sub">Financial Year: 2026-27 &nbsp;|&nbsp; Return Period: <b>November 2026</b> &nbsp;|&nbsp; Filing Mode: Monthly</p>
-          <div class="g-tiles">
-            <div class="g-tile g1">
-              <div class="th">GSTR-1 <span class="status" id="g1-status">NOT FILED</span></div>
-              <div class="tb">Outward supply (sale) ki details. Tally se download ki hui JSON yahan upload hogi.<br />
-              Due Date: 11-Dec-2026
-              <div class="g-btnrow"><button class="g-btn" id="g-open-g1">GSTR-1 Kholo</button></div></div>
-            </div>
-            <div class="g-tile g3">
-              <div class="th">GSTR-3B <span class="status" id="g3-status">NOT FILED</span></div>
-              <div class="tb">Tax ka final hisaab — liability, ITC set-off aur cash payment. GSTR-1 ke baad ye bharo.<br />
-              Due Date: 20-Dec-2026
-              <div class="g-btnrow"><button class="g-btn" id="g-open-g3" style="background:#6a4fa3;">GSTR-3B Kholo</button></div></div>
-            </div>
+          <h2>Returns Dashboard</h2>
+          <p class="sub"><b>Shubham Traders</b> · GSTIN: 24ABCDE1234F1Z5 · Registration Type: <b>Regular</b> · Filing Mode: Monthly — bilkul asli portal jaisa dashboard. Saare returns neeche diye hain; jo is company par lagu nahi hota, us par portal waisa hi message dega jaisa asli par milta hai.</p>
+          <div class="g-filter">
+            <div><label>Financial Year *</label><select id="g-fy"><option>2026-27</option><option>2025-26</option></select></div>
+            <div><label>Quarter *</label><select id="g-qtr"><option>Quarter 3 (Oct - Dec)</option><option>Quarter 2 (Jul - Sep)</option><option>Quarter 1 (Apr - Jun)</option><option>Quarter 4 (Jan - Mar)</option></select></div>
+            <div><label>Period *</label><select id="g-period"><option>November</option><option>October</option><option>December</option></select></div>
+            <div style="display:flex;align-items:flex-end;"><button class="g-btn" id="g-search-btn" style="width:100%;">SEARCH</button></div>
           </div>
+          <div id="g-filter-msg"></div>
+          <div class="g-tiles-all">
+            <div class="g-tile"><div class="th blue">GSTR-1 / IFF <span class="status" id="g1-status">NOT FILED</span></div><div class="tb">Details of outward supplies of goods or services. Tally wali JSON yahan upload hogi.<br /><b>Due Date: 11-Dec-2026</b><div class="g-btnrow"><button class="g-btn" id="g-open-g1">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th teal">GSTR-2A <span class="status gen">AUTO-DRAFTED</span></div><div class="tb">Auto-drafted details (for view only) — supplier ne jo sale dikhaya, wahi tumhari purchase bankar yahan dikhta hai.<br /><b>View Only</b><div class="g-btnrow"><button class="g-btn" data-open-return="2a">VIEW</button></div></div></div>
+            <div class="g-tile"><div class="th teal">GSTR-2B <span class="status gen">GENERATED</span></div><div class="tb">Auto-drafted ITC statement — is mahine kitna ITC milega, iska pakka statement. GSTR-3B isi se banta hai.<br /><b>Generated on: 14-Dec-2026</b><div class="g-btnrow"><button class="g-btn" data-open-return="2b">VIEW</button></div></div></div>
+            <div class="g-tile"><div class="th purple">GSTR-3B <span class="status" id="g3-status">NOT FILED</span></div><div class="tb">Return for tax period — tax liability, ITC set-off aur cash payment ka final return.<br /><b>Due Date: 20-Dec-2026</b><div class="g-btnrow"><button class="g-btn" id="g-open-g3" style="background:#6a4fa3;">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th orange">GSTR-4 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Annual Return for Composition Taxpayers. Ye sirf composition walo ke liye hota hai.<br /><b>Annual · Due: 30-Apr-2027</b><div class="g-btnrow"><button class="g-btn" data-open-return="g4">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th orange">CMP-08 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Statement for payment of self-assessed tax — Composition dealer ki quarterly payment.<br /><b>Quarterly</b><div class="g-btnrow"><button class="g-btn" data-open-return="cmp08">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th grey">GSTR-5 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Return for Non-Resident Taxable Person (NRTP) — videsh se aakar India me supply karne walo ke liye.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g5">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th grey">GSTR-5A <span class="status na">NOT APPLICABLE</span></div><div class="tb">Return for OIDAR service providers — bahar desh se online service dene walo ke liye.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g5a">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th grey">GSTR-6 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Return for Input Service Distributor (ISD) — head office se branch ko ITC baantne walo ke liye.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g6">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th grey">GSTR-7 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Return for Tax Deducted at Source (TDS) — sarkari department / bade buyer jo TDS kaatte hain.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g7">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th grey">GSTR-8 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Statement for Tax Collected at Source (TCS) — e-commerce operator (Amazon/Flipkart type) ke liye.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g8">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th green2">GSTR-9 <span class="status" id="g9-status">NOT FILED</span></div><div class="tb">Annual Return — poore saal ke GSTR-1 aur GSTR-3B ka joda hua saal-bhar ka return.<br /><b>Due Date: 31-Dec-2027</b><div class="g-btnrow"><button class="g-btn green" data-open-return="g9">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th green2">GSTR-9C <span class="status na" id="g9c-status">LOCKED</span></div><div class="tb">Reconciliation Statement — GSTR-9 aur books ka milaan. Pehle GSTR-9 file hoga, tab ye khulega.<br /><b>Due Date: 31-Dec-2027</b><div class="g-btnrow"><button class="g-btn green" data-open-return="g9c">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th blue">ITC-04 <span class="status na">OPTIONAL</span></div><div class="tb">Job-work par bheja gaya maal — principal manufacturer ki half-yearly declaration.<br /><b>Half-Yearly</b><div class="g-btnrow"><button class="g-btn" data-open-return="itc04">PREPARE ONLINE</button></div></div></div>
+            <div class="g-tile"><div class="th blue">GSTR-11 <span class="status na">NOT APPLICABLE</span></div><div class="tb">Statement of inward supplies by UIN holders — embassy / UN type ke UIN walo ke liye.<br /><b>Monthly</b><div class="g-btnrow"><button class="g-btn" data-open-return="g11">PREPARE ONLINE</button></div></div></div>
+          </div>
+          <p class="sub" style="margin-top:14px;">Note: Shubham Traders <b>Regular</b> taxpayer hai, isliye asal kaam wale return sirf <b>GSTR-1, GSTR-2A, GSTR-2B, GSTR-3B, GSTR-9 aur GSTR-9C</b> hain. Baaki tiles kholne par portal batayega ki wo kis ke liye hota hai aur tum par kyun lagu nahi hota — asli portal par bhi aisa hi hota hai.</p>
+        </div>
+
+        <!-- GSTR-2A / 2B section -->
+        <div class="g-card hidden" id="g-2ab-card">
+          <div class="g-sec-head" id="g-2ab-head">GSTR-2B — Auto-drafted ITC Statement · November 2026</div>
+          <p class="sub" style="margin-top:12px;" id="g-2ab-sub"></p>
+          <div id="g-2ab-msg"></div>
+          <div class="tbl-scroll"><table class="tbl" id="g-2ab-tbl"></table></div>
+          <p class="sub" id="g-2ab-note" style="margin-top:10px;"></p>
+          <div class="g-btnrow"><button class="g-btn" id="g-2ab-close">Dashboard par Wapas</button></div>
+        </div>
+
+        <!-- Other returns (NA / info) section -->
+        <div class="g-card hidden" id="g-na-card">
+          <div class="g-sec-head" id="g-na-head">Return</div>
+          <div id="g-na-msg" style="margin-top:12px;"></div>
+          <p class="sub" id="g-na-text"></p>
+          <div class="g-btnrow"><button class="g-btn" id="g-na-close">Dashboard par Wapas</button></div>
+        </div>
+
+        <!-- GSTR-9 section -->
+        <div class="g-card hidden" id="g-g9-card">
+          <div class="g-sec-head">GSTR-9 — Annual Return · FY 2026-27</div>
+          <p class="sub" style="margin-top:12px;">Poore saal ka joda hua hisaab. Practice me abhi sirf November 2026 ka filed data hai — wahi annual summary me dikh raha hai, bilkul asli portal ke Table 4/5/9 ki tarah.</p>
+          <div id="g-g9-msg"></div>
+          <div class="tbl-scroll"><table class="tbl" id="g-g9-tbl"></table></div>
+          <div class="g-btnrow"><button class="g-btn green" id="g-g9-file">FILE GSTR-9 WITH EVC</button></div>
+          <div id="g-g9-result"></div>
+        </div>
+
+        <!-- GSTR-9C section -->
+        <div class="g-card hidden" id="g-g9c-card">
+          <div class="g-sec-head">GSTR-9C — Reconciliation Statement · FY 2026-27</div>
+          <p class="sub" style="margin-top:12px;">Books (Tally) aur filed return (GSTR-9) ka milaan. Dono ka hisaab barabar ho tabhi ye file hota hai.</p>
+          <div id="g-g9c-msg"></div>
+          <div class="tbl-scroll"><table class="tbl" id="g-g9c-tbl"></table></div>
+          <div class="g-btnrow"><button class="g-btn green" id="g-g9c-file">FILE GSTR-9C WITH EVC</button></div>
+          <div id="g-g9c-result"></div>
         </div>
 
         <!-- GSTR-1 section -->
@@ -609,7 +691,7 @@
 
     /* ================= GST PORTAL ================= */
     if (view === "gst") {
-      var S = { g1: null, g1Submitted: false, g1Filed: false, g1Arn: "", g3Paid: false, g3Filed: false, g3Arn: "", evcFor: "" };
+      var S = { g1: null, g1Submitted: false, g1Filed: false, g1Arn: "", g3Paid: false, g3Filed: false, g3Arn: "", g9Filed: false, g9Arn: "", g9cFiled: false, g9cArn: "", evcFor: "" };
       var $ = function (id) { return document.getElementById(id); };
       var captcha = "";
       function newCaptcha() {
@@ -652,6 +734,91 @@
       $("g-open-g1").addEventListener("click", function () {
         $("g-g1-card").classList.remove("hidden"); scrollToEl($("g-g1-card"));
       });
+
+      /* ---- Saare returns: filter + tiles ---- */
+      $("g-search-btn").addEventListener("click", function () {
+        var per = $("g-period").value;
+        if (per !== "November") {
+          errIn($("g-filter-msg"), "<b>Error!</b> Practice data sirf <b>November 2026</b> ke liye ready hai. Period me November chuno — asli portal par bhi jis period ka data nahi hota, wahan return khaali dikhta hai. <b>(Error Code: RET-DASH-01)</b>");
+        } else {
+          okIn($("g-filter-msg"), "<b>Returns mil gaye</b> — Financial Year 2026-27, Quarter 3, Period: November. Neeche saare return tiles wahi hain jo asli Returns Dashboard par dikhte hain.");
+        }
+      });
+      function hideReturnCards() { ["g-2ab-card", "g-na-card", "g-g9-card", "g-g9c-card"].forEach(function (id) { $(id).classList.add("hidden"); }); }
+      var NA_INFO = {
+        g4: ["GSTR-4 — Annual Return (Composition)", "GSTR-4 sirf <b>Composition Taxpayer</b> bharte hain. Shubham Traders ka registration <b>Regular</b> hai, isliye ye return tum par lagu nahi hota."],
+        cmp08: ["CMP-08 — Composition Quarterly Payment", "CMP-08 bhi sirf Composition dealer ki quarterly payment hai. Regular taxpayer apna tax GSTR-3B se bharta hai — CMP-08 nahi."],
+        g5: ["GSTR-5 — Non-Resident Taxable Person", "GSTR-5 unke liye hai jo India ke bahar se aakar kuch samay ke liye India me supply karte hain (NRTP). Shubham Traders resident Regular dealer hai."],
+        g5a: ["GSTR-5A — OIDAR Services", "GSTR-5A bahar desh se India ke customer ko online service (OIDAR) dene walo ke liye hai. Tum par lagu nahi."],
+        g6: ["GSTR-6 — Input Service Distributor (ISD)", "GSTR-6 sirf ISD registration wale bharte hain — jo head office se branch ko ITC baant-te hain. Shubham Traders ke paas ISD registration nahi hai."],
+        g7: ["GSTR-7 — TDS Return", "GSTR-7 wo bharte hain jinhe GST me TDS kaatna padta hai — aam taur par sarkari department aur notified buyer. Shubham Traders TDS deductor nahi hai."],
+        g8: ["GSTR-8 — TCS Statement", "GSTR-8 e-commerce operator (marketplace) bharte hain jo seller ki taraf se TCS collect karte hain. Shubham Traders operator nahi hai."],
+        g11: ["GSTR-11 — UIN Holders", "GSTR-11 sirf UIN wale (embassy, UN body jaise) bharte hain. Aam Regular dealer ke liye nahi hai."],
+        itc04: ["ITC-04 — Job Work Declaration", "ITC-04 tab bharte hain jab maal job-work par dusri jagah bheja jaye. Shubham Traders ne November me koi job-work nahi bheja, isliye is period me kuch declare karne ko nahi hai — asli portal par bhi ye khaali hi khulega."]
+      };
+      function openNA(key) {
+        hideReturnCards();
+        var info = NA_INFO[key];
+        $("g-na-head").textContent = info[0] + " · November 2026";
+        errIn($("g-na-msg"), "<b>Not Applicable!</b> Ye return Shubham Traders (Regular Taxpayer) ke liye nahi hai. <b>(Error Code: RET-NA-01)</b>");
+        $("g-na-text").innerHTML = info[1] + "<br /><br />Seekhne ke liye itna yaad rakho: asli kaam me tumhe sirf <b>GSTR-1, GSTR-3B, GSTR-9</b> bharne hain aur <b>GSTR-2A / 2B</b> dekhne hain.";
+        $("g-na-card").classList.remove("hidden"); scrollToEl($("g-na-card"));
+      }
+      function open2AB(which) {
+        hideReturnCards();
+        var it = itcTotals();
+        var rows = "<tr><th>Supplier</th><th>GSTIN</th><th>Bill No</th><th>Date</th><th class='num'>Taxable</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th></tr>";
+        purchases.forEach(function (p) { rows += "<tr><td>" + esc(p.party) + "</td><td>" + p.ctin + "</td><td>" + p.inum + "</td><td>" + p.idt + "</td><td class='num'>" + fmt(p.txval) + "</td><td class='num'>" + fmt(p.iamt) + "</td><td class='num'>" + fmt(p.camt) + "</td><td class='num'>" + fmt(p.samt) + "</td></tr>"; });
+        rows += "<tr class='tot'><td colspan='4'>Total ITC Available</td><td class='num'>" + fmt(it.txval) + "</td><td class='num'>" + fmt(it.iamt) + "</td><td class='num'>" + fmt(it.camt) + "</td><td class='num'>" + fmt(it.samt) + "</td></tr>";
+        $("g-2ab-tbl").innerHTML = rows;
+        if (which === "2b") {
+          $("g-2ab-head").textContent = "GSTR-2B — Auto-drafted ITC Statement · November 2026";
+          $("g-2ab-sub").innerHTML = "Ye statement portal khud banata hai — supplier ke GSTR-1 se. <b>ITC Available wahi hai jo GSTR-3B me claim hoga.</b> Status: <b>GENERATED</b>";
+          $("g-2ab-note").innerHTML = "Total ITC: IGST <b>" + fmt(it.iamt) + "</b> · CGST <b>" + fmt(it.camt) + "</b> · SGST <b>" + fmt(it.samt) + "</b> — GSTR-3B me isse zyada claim karoge to error aayegi, jaise asli portal par aati hai.";
+        } else {
+          $("g-2ab-head").textContent = "GSTR-2A — Auto-drafted Details (View Only) · November 2026";
+          $("g-2ab-sub").innerHTML = "GSTR-2A <b>sirf dekhne ke liye</b> hota hai — supplier jaise-jaise apna GSTR-1 bharta hai, ye badalta rehta hai (dynamic). Isme kuch bharna nahi hota.";
+          $("g-2ab-note").innerHTML = "2A aur 2B me farak: 2A live badalta hai, 2B mahine ke liye pakka (static) hota hai — ITC claim hamesha <b>2B</b> se hota hai.";
+        }
+        $("g-2ab-card").classList.remove("hidden"); scrollToEl($("g-2ab-card"));
+      }
+      function openG9() {
+        hideReturnCards();
+        if (!S.g3Filed) { errIn($("g-dash-msg"), "<b>Error!</b> GSTR-9 abhi nahi khulega — Annual Return tabhi banta hai jab saal ke <b>GSTR-1 aur GSTR-3B file</b> ho jayein. Pehle November ka GSTR-3B file karo. <b>(Error Code: RET-9001)</b>"); return; }
+        var t = outTotals(), it = itcTotals();
+        $("g-g9-tbl").innerHTML =
+          "<tr><th>Table</th><th>Details</th><th class='num'>Taxable Value</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th></tr>" +
+          "<tr><td>4</td><td>Supplies and advances (as per GSTR-1)</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>" + fmt(t.iamt) + "</td><td class='num'>" + fmt(t.camt) + "</td><td class='num'>" + fmt(t.samt) + "</td></tr>" +
+          "<tr><td>5</td><td>Outward supplies — tax paid (as per GSTR-3B)</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>" + fmt(t.iamt) + "</td><td class='num'>" + fmt(t.camt) + "</td><td class='num'>" + fmt(t.samt) + "</td></tr>" +
+          "<tr><td>6</td><td>ITC availed (as per GSTR-3B / 2B)</td><td class='num'>" + fmt(it.txval) + "</td><td class='num'>" + fmt(it.iamt) + "</td><td class='num'>" + fmt(it.camt) + "</td><td class='num'>" + fmt(it.samt) + "</td></tr>" +
+          "<tr class='tot'><td>9</td><td>Tax Payable = Tax Paid (Difference: Nil)</td><td class='num'>—</td><td class='num'>" + fmt(t.iamt) + "</td><td class='num'>" + fmt(t.camt) + "</td><td class='num'>" + fmt(t.samt) + "</td></tr>";
+        $("g-g9-card").classList.remove("hidden"); scrollToEl($("g-g9-card"));
+      }
+      function openG9C() {
+        hideReturnCards();
+        if (!S.g9Filed) { errIn($("g-dash-msg"), "<b>Error!</b> GSTR-9C <b>LOCKED</b> hai — pehle <b>GSTR-9 file</b> karo, uske baad hi Reconciliation Statement khulega. Asli portal par bhi yahi order hai. <b>(Error Code: RET-9C01)</b>"); return; }
+        var t = outTotals();
+        $("g-g9c-tbl").innerHTML =
+          "<tr><th>Details</th><th class='num'>As per Books (Tally)</th><th class='num'>As per GSTR-9</th><th class='num'>Difference</th></tr>" +
+          "<tr><td>Turnover (Taxable Value)</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>₹ 0.00</td></tr>" +
+          "<tr><td>Total Tax (IGST+CGST+SGST)</td><td class='num'>" + fmt(t.iamt + t.camt + t.samt) + "</td><td class='num'>" + fmt(t.iamt + t.camt + t.samt) + "</td><td class='num'>₹ 0.00</td></tr>" +
+          "<tr class='tot'><td>Reconciliation Result</td><td colspan='3'>Difference NIL — books aur return barabar hain ✓</td></tr>";
+        $("g-g9c-card").classList.remove("hidden"); scrollToEl($("g-g9c-card"));
+      }
+      document.querySelectorAll("[data-open-return]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-open-return");
+          if (k === "2a") open2AB("2a");
+          else if (k === "2b") open2AB("2b");
+          else if (k === "g9") openG9();
+          else if (k === "g9c") openG9C();
+          else openNA(k);
+        });
+      });
+      $("g-2ab-close").addEventListener("click", function () { $("g-2ab-card").classList.add("hidden"); window.scrollTo(0, 0); });
+      $("g-na-close").addEventListener("click", function () { $("g-na-card").classList.add("hidden"); window.scrollTo(0, 0); });
+      $("g-g9-file").addEventListener("click", function () { openEvc("g9"); });
+      $("g-g9c-file").addEventListener("click", function () { openEvc("g9c"); });
 
       function processJSON(text, srcName) {
         var m = $("g-g1-msg");
@@ -705,7 +872,16 @@
         var otp = $("g-otp").value.trim();
         if (!/^[0-9]{6}$/.test(otp)) { errIn($("g-evc-msg"), "<b>Error!</b> Invalid OTP. OTP pure <b>6 digit</b> ka hota hai — tumne " + otp.length + " character daale. <b>(Error Code: EVC-2001)</b>"); return; }
         $("g-evc-bg").classList.add("hidden");
-        if (S.evcFor === "g1") {
+        if (S.evcFor === "g9") {
+          S.g9Filed = true; S.g9Arn = makeArn();
+          $("g9-status").textContent = "FILED ✓"; $("g9-status").className = "status filed";
+          $("g9c-status").textContent = "NOT FILED"; $("g9c-status").className = "status ready";
+          okIn($("g-g9-result"), "<b>GSTR-9 Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9Arn + "</span><br />Ab GSTR-9C khul gaya hai — dashboard se use bhi file karke dekho.");
+        } else if (S.evcFor === "g9c") {
+          S.g9cFiled = true; S.g9cArn = makeArn();
+          $("g9c-status").textContent = "FILED ✓"; $("g9c-status").className = "status filed";
+          okIn($("g-g9c-result"), "<b>GSTR-9C Filed Successfully!</b><br />ARN: <span class='g-arn'>" + S.g9cArn + "</span><br />Saal ka poora kaam complete — GSTR-1, GSTR-3B, GSTR-9 aur GSTR-9C, chaaro file!");
+        } else if (S.evcFor === "g1") {
           S.g1Filed = true; S.g1Arn = makeArn();
           $("g1-status").textContent = "FILED ✓"; $("g1-status").className = "status filed";
           okIn($("g-g1-result"), "<b>GSTR-1 Filed Successfully!</b><br />Acknowledgement Reference Number (ARN):<br /><span class='g-arn'>" + S.g1Arn + "</span><br />Ab dashboard se <b>GSTR-3B</b> kholo.");
