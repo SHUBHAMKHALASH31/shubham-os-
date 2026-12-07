@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>GST Practice by Shubham</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+      /* ============ HOME ============ */
+      .home-wrap {
+        --bg: #f4f6fa; --card: #ffffff; --ink: #16233c; --muted: #54627c;
+        --line: #d8dfea; --accent: #b3540a;
+        min-height: 100vh; background: var(--bg); color: var(--ink);
+        padding: 28px 16px 48px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .home-wrap { --bg: #101623; --card: #1a2334; --ink: #eef2f9; --muted: #a5b1c6; --line: #2c3a52; --accent: #f0a35e; }
+      }
+      .home-inner { max-width: 880px; margin: 0 auto; }
+      .home-inner h1 { font-size: 1.9rem; margin: 6px 0 4px; letter-spacing: -.01em; }
+      .home-inner .sub { color: var(--muted); margin: 0 0 8px; font-size: 1.02rem; line-height: 1.5; }
+      .home-badge { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        color: var(--accent); border: 1.5px solid var(--accent); border-radius: 999px; padding: 4px 12px; }
+      .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 26px; }
+      @media (max-width: 640px) { .opt-grid { grid-template-columns: 1fr; } }
+      .opt-card { display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line);
+        border-radius: 14px; padding: 24px 22px; color: var(--ink); }
+      .opt-card:hover { border-color: var(--accent); }
+      .opt-card .opt-tag { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+      .opt-card h2 { margin: 8px 0 6px; font-size: 1.45rem; }
+      .opt-card p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; font-size: .96rem; }
+      .opt-card .go { font-weight: 700; color: var(--accent); }
+      .opt-card.tally .opt-tag { color: #1d4e89; }
+      @media (prefers-color-scheme: dark) { .opt-card.tally .opt-tag { color: #7db3ec; } }
+      .opt-card.gst .opt-tag { color: #8a5a00; }
+      @media (prefers-color-scheme: dark) { .opt-card.gst .opt-tag { color: #f2c14e; } }
+      .steps { margin-top: 30px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+      .steps h3 { margin: 0 0 10px; font-size: 1.05rem; }
+      .steps ol { margin: 0; padding-left: 20px; line-height: 1.75; color: var(--ink); }
+      .steps li span { color: var(--muted); }
+      .home-note { margin-top: 16px; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+
+      /* ============ SHARED (app views) ============ */
+      .app { min-height: 100vh; color-scheme: light; }
+      .hidden { display: none !important; }
+      .err-box { background: #fdecec; border: 1px solid #d43a31; color: #8f1d17; border-radius: 6px;
+        padding: 12px 14px; margin: 12px 0; font-size: .94rem; line-height: 1.5; }
+      .err-box b { color: #b02a21; }
+      .ok-box { background: #e9f7ee; border: 1px solid #2e7d46; color: #1c5c31; border-radius: 6px;
+        padding: 12px 14px; margin: 12px 0; font-size: .94rem; line-height: 1.5; }
+      .warn-box { background: #fff6e0; border: 1px solid #c9930a; color: #6d5203; border-radius: 6px;
+        padding: 12px 14px; margin: 12px 0; font-size: .94rem; line-height: 1.5; }
+      table.tbl { border-collapse: collapse; width: 100%; font-size: .92rem; }
+      table.tbl th, table.tbl td { border: 1px solid #c3cedd; padding: 7px 9px; text-align: left; vertical-align: top; }
+      table.tbl th { background: #e7edf6; font-weight: 600; }
+      table.tbl td.num, table.tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      table.tbl tr.tot td { font-weight: 700; background: #f2f6fb; }
+      .tbl-scroll { overflow-x: auto; }
+
+      /* ============ TALLY ============ */
+      .tally-app { background: #dfe7f1; color: #12263f; }
+      .t-topbar { background: #17457c; color: #fff; display: flex; align-items: center; gap: 14px;
+        padding: 8px 14px; flex-wrap: wrap; }
+      .t-logo { font-weight: 800; font-size: 1.25rem; letter-spacing: .01em; }
+      .t-logo span { color: #ffc627; }
+      .t-topbar .t-comp { font-size: .95rem; opacity: .95; }
+      .t-topbar .t-right { margin-left: auto; font-size: .82rem; opacity: .9; text-align: right; }
+      .t-menubar { background: #0f3460; color: #dbe7f5; display: flex; gap: 2px; padding: 4px 10px; flex-wrap: wrap; font-size: .9rem; }
+      .t-menubar span { padding: 5px 10px; border-radius: 4px; }
+      .t-menubar span.on { background: #ffc627; color: #12263f; font-weight: 700; }
+      .t-body { display: grid; grid-template-columns: 1fr 340px; gap: 0; min-height: calc(100vh - 150px); }
+      @media (max-width: 820px) { .t-body { grid-template-columns: 1fr; } }
+      .t-main { padding: 18px; }
+      .t-side { background: #f4f8fc; border-left: 1px solid #b9c9dc; padding: 0; }
+      .t-side h3 { background: #17457c; color: #fff; margin: 0; padding: 10px 14px; font-size: 1rem; text-align: center; }
+      .t-menu { list-style: none; margin: 0; padding: 8px 0; }
+      .t-menu li.head { padding: 10px 16px 3px; font-size: .72rem; letter-spacing: .1em; color: #5a718c; font-weight: 700; }
+      .t-menu li button { display: flex; width: 100%; background: none; border: 0; text-align: left; cursor: pointer;
+        padding: 8px 16px; font-size: .98rem; color: #12263f; align-items: center; gap: 8px; min-height: 2.5rem; }
+      .t-menu li button:hover, .t-menu li button.sel { background: #17457c; color: #fff; }
+      .t-menu li button .k { margin-left: auto; font-size: .78rem; opacity: .65; }
+      .t-panel { background: #fff; border: 1px solid #b9c9dc; border-radius: 4px; padding: 18px; }
+      .t-panel h2 { margin: 0 0 4px; font-size: 1.25rem; color: #17457c; }
+      .t-panel .sub { color: #5a718c; margin: 0 0 14px; font-size: .92rem; }
+      .t-comp-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      .t-comp-table td { padding: 7px 4px; border-bottom: 1px dotted #b9c9dc; }
+      .t-comp-table td:first-child { color: #5a718c; width: 42%; }
+      .t-btn { background: #17457c; color: #fff; border: 0; border-radius: 4px; padding: 9px 18px; font-size: .95rem;
+        cursor: pointer; font-weight: 600; }
+      .t-btn:hover { background: #0f3460; }
+      .t-btn.gold { background: #ffc627; color: #12263f; }
+      .t-btn.gold:hover { background: #f0b41a; }
+      .t-btn.ghost { background: #fff; color: #17457c; border: 1px solid #17457c; }
+      .t-btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .t-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .t-form { grid-template-columns: 1fr; } }
+      .t-form label { display: block; font-size: .85rem; color: #41597a; margin-bottom: 4px; font-weight: 600; }
+      .t-form input, .t-form select { width: 100%; padding: 8px 10px; border: 1px solid #9db2c9; border-radius: 4px; font-size: .95rem; background: #fff; color: #12263f; }
+      .t-foot { background: #0f3460; color: #cfe0f2; font-size: .8rem; padding: 7px 14px; display: flex; gap: 16px; flex-wrap: wrap; }
+      .t-crumb { font-size: .85rem; color: #5a718c; margin-bottom: 10px; }
+      .t-crumb b { color: #17457c; }
+
+      /* ============ GST PORTAL ============ */
+      .gst-app { background: #eef1f5; color: #1c2733; }
+      .g-tri { height: 5px; background: linear-gradient(to right, #f4901e 0 33%, #f5f5f5 33% 66%, #138808 66% 100%); }
+      .g-topbar { background: #17356b; color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .g-topbar .g-title { font-size: 1.3rem; font-weight: 700; }
+      .g-topbar .g-title small { display: block; font-size: .78rem; font-weight: 400; opacity: .85; }
+      .g-topbar .g-user { margin-left: auto; font-size: .88rem; text-align: right; }
+      .g-nav { background: #0f2549; color: #c9d8f2; display: flex; gap: 2px; padding: 4px 12px; flex-wrap: wrap; font-size: .9rem; }
+      .g-nav span { padding: 6px 10px; }
+      .g-nav span.on { background: #f4901e; color: #12263f; font-weight: 700; border-radius: 3px; }
+      .g-main { max-width: 1020px; margin: 0 auto; padding: 20px 14px 50px; }
+      .g-card { background: #fff; border: 1px solid #ccd4de; border-radius: 6px; padding: 20px; margin-bottom: 18px; }
+      .g-card h2 { margin: 0 0 6px; font-size: 1.2rem; color: #17356b; }
+      .g-card .sub { color: #5a6a7d; margin: 0 0 14px; font-size: .92rem; line-height: 1.55; }
+      .g-login { max-width: 430px; margin: 34px auto; }
+      .g-login label { display: block; font-size: .88rem; font-weight: 600; color: #37475a; margin: 12px 0 4px; }
+      .g-login input { width: 100%; padding: 9px 10px; border: 1px solid #a9b7c6; border-radius: 4px; font-size: .98rem; background: #fff; color: #1c2733; }
+      .g-captcha { display: flex; gap: 10px; align-items: stretch; }
+      .g-captcha .code { background: repeating-linear-gradient(45deg, #e8edf3, #e8edf3 8px, #dde5ee 8px, #dde5ee 16px);
+        border: 1px solid #a9b7c6; border-radius: 4px; font-family: "Courier New", monospace; font-weight: 700;
+        font-size: 1.3rem; letter-spacing: .35em; display: flex; align-items: center; padding: 0 14px; color: #17356b; user-select: none; }
+      .g-btn { background: #1a6bb5; color: #fff; border: 0; border-radius: 4px; padding: 9px 20px; font-size: .95rem; cursor: pointer; font-weight: 600; }
+      .g-btn:hover { background: #155a99; }
+      .g-btn.green { background: #2e7d46; } .g-btn.green:hover { background: #256b3b; }
+      .g-btn.ghost { background: #fff; color: #1a6bb5; border: 1px solid #1a6bb5; }
+      .g-btn:disabled { background: #9db4c6; cursor: not-allowed; }
+      .g-btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .g-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 640px) { .g-tiles { grid-template-columns: 1fr; } }
+      .g-tile { background: #fff; border: 1px solid #ccd4de; border-radius: 6px; overflow: hidden; }
+      .g-tile .th { padding: 12px 16px; color: #fff; font-weight: 700; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: center; }
+      .g-tile.g1 .th { background: #1a6bb5; } .g-tile.g3 .th { background: #6a4fa3; }
+      .g-tile .tb { padding: 14px 16px; font-size: .93rem; line-height: 1.6; color: #37475a; }
+      .g-tile .status { font-size: .78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fdecec; color: #8f1d17; }
+      .g-tile .status.filed { background: #e9f7ee; color: #1c5c31; }
+      .g-tile .status.ready { background: #fff6e0; color: #6d5203; }
+      .g-drop { border: 2px dashed #1a6bb5; border-radius: 6px; padding: 22px; text-align: center; background: #f2f8fd; }
+      .g-drop p { margin: 4px 0; color: #37475a; }
+      .g-3b input { width: 110px; padding: 6px 8px; border: 1px solid #a9b7c6; border-radius: 4px; text-align: right; font-size: .92rem; background: #fff; color: #1c2733; }
+      @media (max-width: 640px) { .g-3b input { width: 84px; } }
+      .g-modal-bg { position: fixed; inset: 0; background: rgba(10, 20, 35, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+      .g-modal { background: #fff; border-radius: 8px; max-width: 420px; width: 100%; padding: 22px; color: #1c2733; }
+      .g-modal h3 { margin: 0 0 8px; color: #17356b; }
+      .g-modal input { width: 100%; padding: 10px; border: 1px solid #a9b7c6; border-radius: 4px; font-size: 1.1rem; letter-spacing: .3em; text-align: center; }
+      .g-arn { font-family: "Courier New", monospace; font-weight: 700; background: #eef3fa; border: 1px dashed #1a6bb5; padding: 10px 14px; border-radius: 6px; display: inline-block; }
+      .g-steps { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; font-size: .82rem; }
+      .g-steps span { padding: 5px 11px; border-radius: 999px; background: #dde5ee; color: #37475a; }
+      .g-steps span.on { background: #17356b; color: #fff; font-weight: 700; }
+      .g-steps span.done { background: #2e7d46; color: #fff; }
+    </style>
+  </head>
+  <body>
+
+  <!-- ================= HOME ================= -->
+  <div id="view-home" class="home-wrap hidden">
+    <div class="home-inner">
+      <span class="home-badge">Practice Site — sab data nakli hai</span>
+      <h1>GST Practice by Shubham</h1>
+      <p class="sub">Tally se bill ka data uthao, GSTR-1 ki JSON banao, phir nakli GST portal par asli jaisa return bharo.
+      Galti karoge to error bhi waisa hi aayega jaisa asli portal par aata hai — bina kisi risk ke poori practice.</p>
+
+      <div class="opt-grid">
+        <a class="opt-card tally" href="?view=tally" target="_blank" rel="noopener">
+          <span class="opt-tag">Option 1 · Naye tab me khulega</span>
+          <h2>Tally Practice</h2>
+          <p>Ready-made company <b>Shubham Traders</b> ke saath Tally jaisi screen. November 2026 ke sale–purchase bill pehle se daale hue hain.
+          GSTR-1 report kholo aur <b>JSON download</b> karo — bilkul asli Tally ki tarah.</p>
+          <span class="go">Tally kholo →</span>
+        </a>
+        <a class="opt-card gst" href="?view=gst" target="_blank" rel="noopener">
+          <span class="opt-tag">Option 2 · Naye tab me khulega</span>
+          <h2>GST Return Bharo (Practice)</h2>
+          <p>gst.gov.in jaisi nakli portal screen — login, dashboard, GSTR-1 aur GSTR-3B.
+          Tally wali JSON upload karo, return bharo, EVC se file karo aur <b>nakli ARN number</b> pao.</p>
+          <span class="go">GST Portal kholo →</span>
+        </a>
+      </div>
+
+      <div class="steps">
+        <h3>Poora flow — jaise asli kaam hota hai</h3>
+        <ol>
+          <li><b>Tally tab</b> kholo <span>→ Reports → GST Reports → GSTR-1 → JSON Download karo.</span></li>
+          <li><b>GST Portal tab</b> kholo <span>→ practice login karo (GSTIN aur captcha neeche wale hisaab se).</span></li>
+          <li><b>GSTR-1</b> me wahi JSON upload karo <span>→ summary check karke Submit → EVC se File karo.</span></li>
+          <li><b>GSTR-3B</b> bharo <span>→ tax ka hisaab, ITC set-off, cash payment, phir File — ARN mil jayega.</span></li>
+        </ol>
+      </div>
+      <p class="home-note">Dono option naye tab me khulte hain, to Tally aur GST portal side-by-side khule rakh sakte ho — bilkul asli kaam ki tarah.
+      Ye sirf practice ke liye hai: koi asli GSTIN, asli portal ya sarkar se iska koi connection nahi hai.</p>
+    </div>
+  </div>
+
+  <!-- ================= TALLY ================= -->
+  <div id="view-tally" class="app tally-app hidden">
+    <div class="t-topbar">
+      <div class="t-logo">Tally<span>Prime</span></div>
+      <div class="t-comp">Company: <b>Shubham Traders</b> &nbsp;|&nbsp; Period: 1-Nov-2026 to 30-Nov-2026</div>
+      <div class="t-right">Practice Version<br />Sirf seekhne ke liye — asli Tally nahi</div>
+    </div>
+    <div class="t-menubar">
+      <span class="on">Gateway</span><span>Company</span><span>Data</span><span>Exchange</span><span>Go To</span><span>Reports</span><span>Help</span>
+    </div>
+    <div class="t-body">
+      <div class="t-main">
+
+        <!-- Gateway / Company panel -->
+        <div class="t-panel" data-tpanel="gateway">
+          <h2>Shubham Traders</h2>
+          <p class="sub">Company pehle se bani hui hai aur November 2026 ka poora data ready hai. Right side wale menu se aage badho.</p>
+          <table class="t-comp-table">
+            <tr><td>Company Name</td><td><b>Shubham Traders</b></td></tr>
+            <tr><td>Address</td><td>Shop No. 12, CG Road, Ahmedabad — 380009</td></tr>
+            <tr><td>State</td><td>Gujarat (State Code: 24)</td></tr>
+            <tr><td>GSTIN / UIN</td><td><b>24ABCDE1234F1Z5</b></td></tr>
+            <tr><td>Registration Type</td><td>Regular</td></tr>
+            <tr><td>Financial Year</td><td>1-Apr-2026 to 31-Mar-2027</td></tr>
+            <tr><td>Current Period</td><td>1-Nov-2026 to 30-Nov-2026</td></tr>
+            <tr><td>Sale Bills (Nov)</td><td id="t-count-sales">—</td></tr>
+            <tr><td>Purchase Bills (Nov)</td><td id="t-count-pur">—</td></tr>
+          </table>
+          <div class="t-btnrow">
+            <button class="t-btn gold" data-tgo="gstr1">GSTR-1 Report Kholo</button>
+            <button class="t-btn" data-tgo="daybook">Day Book (Saare Bill)</button>
+            <button class="t-btn ghost" data-tgo="newsale">Naya Sale Bill Daalo</button>
+          </div>
+        </div>
+
+        <!-- Day Book panel -->
+        <div class="t-panel hidden" data-tpanel="daybook">
+          <div class="t-crumb">Gateway of Tally › Display More Reports › <b>Day Book</b></div>
+          <h2>Day Book — November 2026</h2>
+          <p class="sub">Is mahine ke saare voucher: pehle sale bill, phir purchase bill. Yahi data GSTR-1 aur GSTR-3B me jayega.</p>
+          <div id="t-daybook-msg"></div>
+          <div class="tbl-scroll"><table class="tbl" id="t-daybook"></table></div>
+          <div class="t-btnrow">
+            <button class="t-btn gold" data-tgo="gstr1">GSTR-1 Report Kholo</button>
+            <button class="t-btn ghost" data-tgo="gateway">Wapas Gateway</button>
+          </div>
+        </div>
+
+        <!-- GSTR-1 panel -->
+        <div class="t-panel hidden" data-tpanel="gstr1">
+          <div class="t-crumb">Gateway of Tally › Display More Reports › GST Reports › <b>GSTR-1</b></div>
+          <h2>GSTR-1 — November 2026</h2>
+          <p class="sub">Saari outward supply (sale) ka return. Neeche B2B aur B2C ka summary hai — portal par bhi bilkul yahi hisaab dikhega.</p>
+          <div id="t-gstr1-msg"></div>
+          <h3 style="margin:16px 0 6px;color:#17457c;">Table 4 — B2B Invoices (GSTIN wale party ko sale)</h3>
+          <div class="tbl-scroll"><table class="tbl" id="t-b2b"></table></div>
+          <h3 style="margin:18px 0 6px;color:#17457c;">Table 7 — B2C (Others) (aam customer ko sale)</h3>
+          <div class="tbl-scroll"><table class="tbl" id="t-b2c"></table></div>
+          <h3 style="margin:18px 0 6px;color:#17457c;">GSTR-1 Summary</h3>
+          <div class="tbl-scroll"><table class="tbl" id="t-g1sum"></table></div>
+          <div class="t-btnrow">
+            <button class="t-btn gold" id="t-export">Export — GSTR-1 JSON Download Karo</button>
+            <button class="t-btn" data-tgo="itc">Purchase / ITC Summary Dekho</button>
+            <button class="t-btn ghost" data-tgo="gateway">Wapas Gateway</button>
+          </div>
+          <p class="sub" style="margin-top:12px;">JSON download karke GST Portal wale tab me GSTR-1 me upload karni hai — wahi asli tareeka hai.</p>
+        </div>
+
+        <!-- ITC panel -->
+        <div class="t-panel hidden" data-tpanel="itc">
+          <div class="t-crumb">Gateway of Tally › Display More Reports › GST Reports › <b>GSTR-2B / ITC Summary</b></div>
+          <h2>Purchase &amp; ITC — November 2026</h2>
+          <p class="sub">Purchase bill par jo GST diya hai, wahi ITC (Input Tax Credit) hai. GSTR-3B me yahi ITC set-off hoga.</p>
+          <div class="tbl-scroll"><table class="tbl" id="t-pur"></table></div>
+          <div class="t-btnrow">
+            <button class="t-btn gold" data-tgo="gstr1">GSTR-1 Report Kholo</button>
+            <button class="t-btn ghost" data-tgo="gateway">Wapas Gateway</button>
+          </div>
+        </div>
+
+        <!-- New sale bill panel -->
+        <div class="t-panel hidden" data-tpanel="newsale">
+          <div class="t-crumb">Gateway of Tally › Vouchers › <b>Sales (F8)</b></div>
+          <h2>Naya Sale Bill Daalo</h2>
+          <p class="sub">Khud ek bill bana kar dekho. Galat GSTIN ya galat date daaloge to Tally error dega — bilkul asli ki tarah.</p>
+          <div id="t-sale-msg"></div>
+          <form id="t-sale-form" class="t-form" novalidate>
+            <div><label>Party Name *</label><input name="party" type="text" placeholder="Jaise: Ramesh Stores" /></div>
+            <div><label>Party GSTIN (B2B ke liye; B2C ke liye khaali chhodo)</label><input name="gstin" type="text" placeholder="24XXXXX0000X1Z5" maxlength="15" style="text-transform:uppercase" /></div>
+            <div><label>Bill Date * (Nov 2026 ke andar)</label><input name="date" type="date" min="2026-11-01" max="2026-11-30" /></div>
+            <div><label>Taxable Amount (₹) *</label><input name="amount" type="number" min="0" step="0.01" placeholder="10000" /></div>
+            <div><label>GST Rate *</label>
+              <select name="rate">
+                <option value="">— Rate chuno —</option>
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18">18%</option>
+                <option value="28">28%</option>
+              </select></div>
+            <div style="display:flex;align-items:flex-end;"><button class="t-btn gold" type="submit" style="width:100%;">Bill Save Karo (Ctrl+A)</button></div>
+          </form>
+          <div class="t-btnrow">
+            <button class="t-btn ghost" data-tgo="daybook">Day Book Dekho</button>
+            <button class="t-btn ghost" data-tgo="gateway">Wapas Gateway</button>
+          </div>
+        </div>
+
+      </div>
+      <aside class="t-side">
+        <h3>Gateway of Tally</h3>
+        <ul class="t-menu">
+          <li class="head">MASTERS</li>
+          <li><button data-tgo="gateway">Company Info <span class="k">Alt+K</span></button></li>
+          <li class="head">TRANSACTIONS</li>
+          <li><button data-tgo="newsale">Vouchers — Sales <span class="k">F8</span></button></li>
+          <li><button data-tgo="daybook">Day Book <span class="k">D</span></button></li>
+          <li class="head">REPORTS</li>
+          <li><button data-tgo="gstr1">GST Reports — GSTR-1 <span class="k">G</span></button></li>
+          <li><button data-tgo="itc">GST Reports — ITC / GSTR-2B <span class="k">2</span></button></li>
+          <li class="head">QUIT</li>
+          <li><button data-tgo="gateway">Back to Gateway <span class="k">Esc</span></button></li>
+        </ul>
+      </aside>
+    </div>
+    <div class="t-foot"><span>TallyPrime Practice</span><span>Shubham Traders</span><span>Nov 2026</span><span style="margin-left:auto;">Sab data nakli hai — practice only</span></div>
+  </div>
+
+  <!-- ================= GST PORTAL ================= -->
+  <div id="view-gst" class="app gst-app hidden">
+    <div class="g-tri"></div>
+    <div class="g-topbar">
+      <div class="g-title">Goods and Services Tax<small>Practice Portal — ye asli gst.gov.in nahi hai, sab nakli hai</small></div>
+      <div class="g-user" id="g-userbox">Not Logged In</div>
+    </div>
+    <div class="g-nav"><span class="on">Home</span><span>Services</span><span>Returns</span><span>Payments</span><span>Help</span></div>
+
+    <div class="g-main">
+
+      <!-- LOGIN -->
+      <div id="g-login-view">
+        <div class="g-card g-login">
+          <h2>Login</h2>
+          <p class="sub">Practice login ki details:<br />
+          <b>Username (GSTIN):</b> 24ABCDE1234F1Z5<br />
+          <b>Password:</b> kuch bhi likh do (kam se kam 6 character)<br />
+          Galat GSTIN ya galat captcha daaloge to asli portal jaisi error aayegi.</p>
+          <div id="g-login-msg"></div>
+          <label for="g-gstin">Username / GSTIN *</label>
+          <input id="g-gstin" type="text" maxlength="15" placeholder="24ABCDE1234F1Z5" style="text-transform:uppercase" autocomplete="off" />
+          <label for="g-pass">Password *</label>
+          <input id="g-pass" type="password" placeholder="Password" autocomplete="off" />
+          <label for="g-cap-in">Captcha *</label>
+          <div class="g-captcha">
+            <div class="code" id="g-cap-code">-----</div>
+            <input id="g-cap-in" type="text" placeholder="Captcha likho" autocomplete="off" style="flex:1" />
+          </div>
+          <div class="g-btnrow">
+            <button class="g-btn" id="g-login-btn" style="width:100%;">LOGIN</button>
+          </div>
+          <p class="sub" style="margin-top:12px;">Pehli baar aa rahe ho? Pehle Tally wale tab se company ka data dekh lo — login ke baad wahi data JSON se upload hoga.</p>
+        </div>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="g-dash-view" class="hidden">
+        <div class="g-steps" id="g-steps">
+          <span data-step="1">1 · Login</span><span data-step="2">2 · GSTR-1 Upload</span><span data-step="3">3 · GSTR-1 File</span><span data-step="4">4 · GSTR-3B</span><span data-step="5">5 · Dono Filed ✓</span>
+        </div>
+        <div id="g-dash-msg"></div>
+        <div class="g-card">
+          <h2>Returns Dashboard — Shubham Traders (24ABCDE1234F1Z5)</h2>
+          <p class="sub">Financial Year: 2026-27 &nbsp;|&nbsp; Return Period: <b>November 2026</b> &nbsp;|&nbsp; Filing Mode: Monthly</p>
+          <div class="g-tiles">
+            <div class="g-tile g1">
+              <div class="th">GSTR-1 <span class="status" id="g1-status">NOT FILED</span></div>
+              <div class="tb">Outward supply (sale) ki details. Tally se download ki hui JSON yahan upload hogi.<br />
+              Due Date: 11-Dec-2026
+              <div class="g-btnrow"><button class="g-btn" id="g-open-g1">GSTR-1 Kholo</button></div></div>
+            </div>
+            <div class="g-tile g3">
+              <div class="th">GSTR-3B <span class="status" id="g3-status">NOT FILED</span></div>
+              <div class="tb">Tax ka final hisaab — liability, ITC set-off aur cash payment. GSTR-1 ke baad ye bharo.<br />
+              Due Date: 20-Dec-2026
+              <div class="g-btnrow"><button class="g-btn" id="g-open-g3" style="background:#6a4fa3;">GSTR-3B Kholo</button></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GSTR-1 section -->
+        <div class="g-card hidden" id="g-g1-card">
+          <h2>GSTR-1 — November 2026 · Upload JSON</h2>
+          <p class="sub">Tally (Shubham Traders) se download ki hui <b>GSTR-1 JSON file</b> yahan upload karo. Galat file, galat GSTIN ya galat period wali JSON daaloge to portal error dega — bilkul asli ki tarah.</p>
+          <div id="g-g1-msg"></div>
+          <div class="g-drop">
+            <p><b>JSON File Upload Karo</b></p>
+            <p><input type="file" id="g-file" accept=".json,application/json" /></p>
+            <p style="font-size:.88rem;">File nahi mili? <button class="g-btn ghost" id="g-sample" type="button">Yahi se Sample JSON Load Karo</button></p>
+          </div>
+          <div id="g-g1-summary" class="hidden">
+            <h3 style="color:#17356b;margin:18px 0 6px;">Upload ho gaya — GSTR-1 Summary (JSON se)</h3>
+            <div class="tbl-scroll"><table class="tbl" id="g-g1-tbl"></table></div>
+            <div class="g-btnrow">
+              <button class="g-btn" id="g-g1-submit">SUBMIT GSTR-1</button>
+              <button class="g-btn green hidden" id="g-g1-file">FILE WITH EVC</button>
+            </div>
+            <div id="g-g1-result"></div>
+          </div>
+        </div>
+
+        <!-- GSTR-3B section -->
+        <div class="g-card hidden" id="g-g3-card">
+          <h2>GSTR-3B — November 2026</h2>
+          <p class="sub">Table 3.1 me outward tax aur Table 4 me ITC bharo. Rakam badal sakte ho — lekin galat hisaab (GSTR-1 se mismatch ya ITC zyada claim) par portal error dega.</p>
+          <div id="g-g3-msg"></div>
+          <h3 style="color:#17356b;margin:14px 0 6px;">3.1 — Tax on Outward Supplies</h3>
+          <div class="tbl-scroll"><table class="tbl g-3b" id="g-31-tbl">
+            <tr><th>Details</th><th class="num">Taxable Value (₹)</th><th class="num">IGST (₹)</th><th class="num">CGST (₹)</th><th class="num">SGST (₹)</th></tr>
+            <tr><td>(a) Outward taxable supplies (other than zero rated)</td>
+              <td class="num"><input id="in-txval" type="number" min="0" step="0.01" /></td>
+              <td class="num"><input id="in-igst" type="number" min="0" step="0.01" /></td>
+              <td class="num"><input id="in-cgst" type="number" min="0" step="0.01" /></td>
+              <td class="num"><input id="in-sgst" type="number" min="0" step="0.01" /></td></tr>
+          </table></div>
+          <h3 style="color:#17356b;margin:18px 0 6px;">4 — Eligible ITC (Purchase par mila credit)</h3>
+          <div class="tbl-scroll"><table class="tbl g-3b" id="g-4-tbl">
+            <tr><th>Details</th><th class="num">IGST (₹)</th><th class="num">CGST (₹)</th><th class="num">SGST (₹)</th></tr>
+            <tr><td>(A)(3) Inward supplies liable to reverse charge — nahi</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+            <tr><td>(A)(5) All other ITC</td>
+              <td class="num"><input id="in-itc-igst" type="number" min="0" step="0.01" /></td>
+              <td class="num"><input id="in-itc-cgst" type="number" min="0" step="0.01" /></td>
+              <td class="num"><input id="in-itc-sgst" type="number" min="0" step="0.01" /></td></tr>
+          </table></div>
+          <p class="sub" id="g-itc-hint" style="margin-top:8px;"></p>
+          <div class="g-btnrow">
+            <button class="g-btn" id="g-g3-calc">Hisaab Lagao — Set-off &amp; Cash Payment</button>
+          </div>
+          <div id="g-g3-result"></div>
+        </div>
+
+        <!-- FINAL -->
+        <div class="g-card hidden" id="g-final-card" style="border-color:#2e7d46;">
+          <h2 style="color:#1c5c31;">Practice Complete — Dono Return File Ho Gaye!</h2>
+          <p class="sub">Bilkul waisa hi flow jo asli portal par hota hai: Tally → JSON → GSTR-1 → GSTR-3B → EVC → ARN. Ab asli return bharte waqt koi step naya nahi lagega.</p>
+          <div id="g-final-arns"></div>
+          <div class="g-btnrow">
+            <button class="g-btn green" id="g-restart">Dobara Practice Karo (Reset)</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- EVC MODAL -->
+  <div class="g-modal-bg hidden" id="g-evc-bg">
+    <div class="g-modal">
+      <h3>File with EVC</h3>
+      <p style="color:#5a6a7d;font-size:.92rem;line-height:1.5;">Authorised Signatory ke registered mobile par OTP bheja gaya hai (practice me OTP screen par hi dikh raha hai).
+      Koi bhi <b>6-digit OTP</b> daalo — galat OTP par error aayegi.</p>
+      <div id="g-evc-msg"></div>
+      <input id="g-otp" type="text" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="off" />
+      <div class="g-btnrow">
+        <button class="g-btn green" id="g-evc-verify">VERIFY &amp; FILE</button>
+        <button class="g-btn ghost" id="g-evc-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    /* ---------- Shared practice data (nakli company) ---------- */
+    var COMPANY = { name: "Shubham Traders", gstin: "24ABCDE1234F1Z5", fp: "112026", period: "November 2026" };
+    var sales = [
+      { inum: "INV-001", idt: "01-Nov-2026", idtj: "01-11-2026", party: "Patel Electronics", ctin: "24AAKCP5678R1Z3", txval: 50000, rt: 18, iamt: 0, camt: 4500, samt: 4500, val: 59000 },
+      { inum: "INV-002", idt: "02-Nov-2026", idtj: "02-11-2026", party: "Mehta Garments", ctin: "24AAHCM2345K1Z8", txval: 30000, rt: 12, iamt: 0, camt: 1800, samt: 1800, val: 33600 },
+      { inum: "INV-003", idt: "30-Nov-2026", idtj: "30-11-2026", party: "Shah Textiles (Maharashtra)", ctin: "27AABCS1429B1Z6", txval: 80000, rt: 18, iamt: 14400, camt: 0, samt: 0, val: 94400 },
+      { inum: "INV-004", idt: "01-Nov-2026", idtj: "01-11-2026", party: "Cash Sale — Retail Customer", ctin: "", txval: 5000, rt: 18, iamt: 0, camt: 450, samt: 450, val: 5900 },
+      { inum: "INV-005", idt: "02-Nov-2026", idtj: "02-11-2026", party: "Cash Sale — Retail Customer", ctin: "", txval: 2000, rt: 5, iamt: 0, camt: 50, samt: 50, val: 2100 }
+    ];
+    var purchases = [
+      { inum: "PUR-001", idt: "01-Nov-2026", party: "Krishna Suppliers", ctin: "24AAKCK9012M1Z4", txval: 40000, rt: 18, iamt: 0, camt: 3600, samt: 3600, val: 47200 },
+      { inum: "PUR-002", idt: "02-Nov-2026", party: "Om Distributors (Maharashtra)", ctin: "27AABCO7788D1Z2", txval: 25000, rt: 18, iamt: 4500, camt: 0, samt: 0, val: 29500 },
+      { inum: "PUR-003", idt: "30-Nov-2026", party: "New India Stationery", ctin: "24AAECN3344P1Z9", txval: 4000, rt: 12, iamt: 0, camt: 240, samt: 240, val: 4480 }
+    ];
+    function sum(arr, k) { return arr.reduce(function (a, b) { return a + (b[k] || 0); }, 0); }
+    function outTotals() { return { txval: sum(sales, "txval"), iamt: sum(sales, "iamt"), camt: sum(sales, "camt"), samt: sum(sales, "samt"), val: sum(sales, "val") }; }
+    function itcTotals() { return { txval: sum(purchases, "txval"), iamt: sum(purchases, "iamt"), camt: sum(purchases, "camt"), samt: sum(purchases, "samt"), val: sum(purchases, "val") }; }
+    function fmt(n) { return "₹ " + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+    var GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+    function buildGSTR1JSON() {
+      var b2bMap = {}, b2b = [], b2csMap = {}, b2cs = [];
+      sales.forEach(function (s) {
+        if (s.ctin) {
+          if (!b2bMap[s.ctin]) { b2bMap[s.ctin] = { ctin: s.ctin, inv: [] }; b2b.push(b2bMap[s.ctin]); }
+          var det = { txval: s.txval, rt: s.rt };
+          if (s.iamt) det.iamt = s.iamt; if (s.camt) det.camt = s.camt; if (s.samt) det.samt = s.samt;
+          b2bMap[s.ctin].inv.push({ inum: s.inum, idt: s.idtj, val: s.val, pos: s.ctin.slice(0, 2), rchrg: "N", inv_typ: "R", itms: [{ num: 1, itm_det: det }] });
+        } else {
+          var key = s.rt + "|" + (s.iamt ? "INTER" : "INTRA");
+          if (!b2csMap[key]) { b2csMap[key] = { sply_ty: s.iamt ? "INTER" : "INTRA", pos: "24", typ: "OE", rt: s.rt, txval: 0, iamt: 0, camt: 0, samt: 0 }; b2cs.push(b2csMap[key]); }
+          var e = b2csMap[key]; e.txval += s.txval; e.iamt += s.iamt; e.camt += s.camt; e.samt += s.samt;
+        }
+      });
+      b2cs.forEach(function (e) { if (!e.iamt) delete e.iamt; if (!e.camt) delete e.camt; if (!e.samt) delete e.samt; });
+      return { gstin: COMPANY.gstin, fp: COMPANY.fp, version: "GST3.0", hash: "practice-by-shubham", b2b: b2b, b2cs: b2cs };
+    }
+
+    /* ---------- Router ---------- */
+    var view = new URLSearchParams(window.location.search).get("view");
+    if (view !== "tally" && view !== "gst") view = "home";
+    document.getElementById("view-" + view).classList.remove("hidden");
+    document.title = view === "tally" ? "TallyPrime Practice — Shubham Traders" : view === "gst" ? "GST Practice Portal — Login" : "GST Practice by Shubham";
+
+    /* ================= TALLY ================= */
+    if (view === "tally") {
+      function showPanel(name) {
+        document.querySelectorAll("[data-tpanel]").forEach(function (p) { p.classList.toggle("hidden", p.getAttribute("data-tpanel") !== name); });
+        document.querySelectorAll(".t-menu button").forEach(function (b) { b.classList.toggle("sel", b.getAttribute("data-tgo") === name); });
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll("[data-tgo]").forEach(function (b) {
+        b.addEventListener("click", function () { showPanel(b.getAttribute("data-tgo")); });
+      });
+      function taxCells(s) { return "<td class='num'>" + fmt(s.iamt) + "</td><td class='num'>" + fmt(s.camt) + "</td><td class='num'>" + fmt(s.samt) + "</td>"; }
+      function renderTally() {
+        document.getElementById("t-count-sales").textContent = sales.length + " bills";
+        document.getElementById("t-count-pur").textContent = purchases.length + " bills";
+        var db = "<tr><th>Date</th><th>Voucher</th><th>Party</th><th class='num'>Taxable</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th><th class='num'>Total</th></tr>";
+        sales.forEach(function (s) { db += "<tr><td>" + s.idt + "</td><td>Sales — " + s.inum + "</td><td>" + esc(s.party) + "</td><td class='num'>" + fmt(s.txval) + "</td>" + taxCells(s) + "<td class='num'>" + fmt(s.val) + "</td></tr>"; });
+        purchases.forEach(function (p) { db += "<tr><td>" + p.idt + "</td><td>Purchase — " + p.inum + "</td><td>" + esc(p.party) + "</td><td class='num'>" + fmt(p.txval) + "</td>" + taxCells(p) + "<td class='num'>" + fmt(p.val) + "</td></tr>"; });
+        document.getElementById("t-daybook").innerHTML = db;
+
+        var b2b = sales.filter(function (s) { return s.ctin; }), b2c = sales.filter(function (s) { return !s.ctin; });
+        var h = "<tr><th>Invoice No</th><th>Date</th><th>Party</th><th>Party GSTIN</th><th>Place</th><th class='num'>Taxable</th><th class='num'>Rate</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th><th class='num'>Invoice Value</th></tr>";
+        b2b.forEach(function (s) { h += "<tr><td>" + s.inum + "</td><td>" + s.idt + "</td><td>" + esc(s.party) + "</td><td>" + s.ctin + "</td><td>" + s.ctin.slice(0, 2) + "</td><td class='num'>" + fmt(s.txval) + "</td><td class='num'>" + s.rt + "%</td>" + taxCells(s) + "<td class='num'>" + fmt(s.val) + "</td></tr>"; });
+        h += "<tr class='tot'><td colspan='5'>B2B Total</td><td class='num'>" + fmt(sum(b2b, "txval")) + "</td><td></td><td class='num'>" + fmt(sum(b2b, "iamt")) + "</td><td class='num'>" + fmt(sum(b2b, "camt")) + "</td><td class='num'>" + fmt(sum(b2b, "samt")) + "</td><td class='num'>" + fmt(sum(b2b, "val")) + "</td></tr>";
+        document.getElementById("t-b2b").innerHTML = h;
+
+        var h2 = "<tr><th>Invoice No</th><th>Date</th><th>Type</th><th class='num'>Taxable</th><th class='num'>Rate</th><th class='num'>CGST</th><th class='num'>SGST</th><th class='num'>Invoice Value</th></tr>";
+        b2c.forEach(function (s) { h2 += "<tr><td>" + s.inum + "</td><td>" + s.idt + "</td><td>INTRA (Gujarat)</td><td class='num'>" + fmt(s.txval) + "</td><td class='num'>" + s.rt + "%</td><td class='num'>" + fmt(s.camt) + "</td><td class='num'>" + fmt(s.samt) + "</td><td class='num'>" + fmt(s.val) + "</td></tr>"; });
+        h2 += "<tr class='tot'><td colspan='3'>B2C Total</td><td class='num'>" + fmt(sum(b2c, "txval")) + "</td><td></td><td class='num'>" + fmt(sum(b2c, "camt")) + "</td><td class='num'>" + fmt(sum(b2c, "samt")) + "</td><td class='num'>" + fmt(sum(b2c, "val")) + "</td></tr>";
+        document.getElementById("t-b2c").innerHTML = h2;
+
+        var t = outTotals();
+        document.getElementById("t-g1sum").innerHTML =
+          "<tr><th>Section</th><th class='num'>No. of Invoices</th><th class='num'>Taxable Value</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th><th class='num'>Total Tax</th></tr>" +
+          "<tr><td>B2B (4)</td><td class='num'>" + b2b.length + "</td><td class='num'>" + fmt(sum(b2b, "txval")) + "</td><td class='num'>" + fmt(sum(b2b, "iamt")) + "</td><td class='num'>" + fmt(sum(b2b, "camt")) + "</td><td class='num'>" + fmt(sum(b2b, "samt")) + "</td><td class='num'>" + fmt(sum(b2b, "iamt") + sum(b2b, "camt") + sum(b2b, "samt")) + "</td></tr>" +
+          "<tr><td>B2C Others (7)</td><td class='num'>" + b2c.length + "</td><td class='num'>" + fmt(sum(b2c, "txval")) + "</td><td class='num'>₹ 0.00</td><td class='num'>" + fmt(sum(b2c, "camt")) + "</td><td class='num'>" + fmt(sum(b2c, "samt")) + "</td><td class='num'>" + fmt(sum(b2c, "camt") + sum(b2c, "samt")) + "</td></tr>" +
+          "<tr class='tot'><td>Total</td><td class='num'>" + sales.length + "</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>" + fmt(t.iamt) + "</td><td class='num'>" + fmt(t.camt) + "</td><td class='num'>" + fmt(t.samt) + "</td><td class='num'>" + fmt(t.iamt + t.camt + t.samt) + "</td></tr>";
+
+        var ph = "<tr><th>Bill No</th><th>Date</th><th>Supplier</th><th>GSTIN</th><th class='num'>Taxable</th><th class='num'>Rate</th><th class='num'>IGST (ITC)</th><th class='num'>CGST (ITC)</th><th class='num'>SGST (ITC)</th><th class='num'>Bill Value</th></tr>";
+        purchases.forEach(function (p) { ph += "<tr><td>" + p.inum + "</td><td>" + p.idt + "</td><td>" + esc(p.party) + "</td><td>" + p.ctin + "</td><td class='num'>" + fmt(p.txval) + "</td><td class='num'>" + p.rt + "%</td>" + taxCells(p) + "<td class='num'>" + fmt(p.val) + "</td></tr>"; });
+        var it = itcTotals();
+        ph += "<tr class='tot'><td colspan='4'>Total Eligible ITC</td><td class='num'>" + fmt(it.txval) + "</td><td></td><td class='num'>" + fmt(it.iamt) + "</td><td class='num'>" + fmt(it.camt) + "</td><td class='num'>" + fmt(it.samt) + "</td><td class='num'>" + fmt(it.val) + "</td></tr>";
+        document.getElementById("t-pur").innerHTML = ph;
+      }
+      renderTally();
+      showPanel("gateway");
+
+      document.getElementById("t-export").addEventListener("click", function () {
+        var json = JSON.stringify(buildGSTR1JSON(), null, 2);
+        var blob = new Blob([json], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "GSTR1_" + COMPANY.gstin + "_" + COMPANY.fp + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        document.getElementById("t-gstr1-msg").innerHTML = "<div class='ok-box'><b>JSON ban gayi aur download ho gayi!</b><br />File: GSTR1_" + COMPANY.gstin + "_" + COMPANY.fp + ".json<br />Ab GST Portal wale tab me jaakar GSTR-1 me yahi file upload karo.</div>";
+      });
+
+      document.getElementById("t-sale-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var f = ev.target, msg = document.getElementById("t-sale-msg");
+        function terr(t) { msg.innerHTML = "<div class='err-box'><b>Tally Error!</b><br />" + t + "</div>"; window.scrollTo(0, 0); }
+        var party = f.party.value.trim();
+        var gstin = f.gstin.value.trim().toUpperCase();
+        var date = f.date.value;
+        var amount = parseFloat(f.amount.value);
+        var rate = f.rate.value;
+        if (!party) return terr("Party Name khaali hai. Bill save nahi hoga — pehle party ka naam likho.");
+        if (gstin && !GSTIN_RE.test(gstin)) return terr("Invalid GSTIN! GSTIN 15 character ka hota hai — 2 number (state code) + 10 character PAN + 3 character. Tumne likha: \"" + esc(gstin) + "\" (" + gstin.length + " character). Sahi karke dobara save karo.");
+        if (!date) return terr("Bill Date nahi daali. Date ke bina voucher save nahi hota.");
+        if (date < "2026-11-01" || date > "2026-11-30") return terr("Date current period se bahar hai! Current Period 1-Nov-2026 to 30-Nov-2026 hai — is mahine ke bahar ka bill is period me nahi jayega.");
+        if (!amount || amount <= 0) return terr("Taxable Amount 0 ya khaali hai. Amount daale bina bill nahi banega.");
+        if (!rate) return terr("GST Rate select nahi kiya. Rate ke bina tax calculate nahi hoga.");
+        rate = parseFloat(rate);
+        var intra = !gstin || gstin.slice(0, 2) === "24";
+        var tax = amount * rate / 100;
+        var parts = date.split("-");
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var nb = {
+          inum: "INV-" + String(sales.length + 1).padStart(3, "0"),
+          idt: parts[2] + "-" + months[parseInt(parts[1], 10) - 1] + "-" + parts[0],
+          idtj: parts[2] + "-" + parts[1] + "-" + parts[0],
+          party: party, ctin: gstin, txval: amount, rt: rate,
+          iamt: intra ? 0 : tax, camt: intra ? tax / 2 : 0, samt: intra ? tax / 2 : 0,
+          val: amount + tax
+        };
+        sales.push(nb);
+        renderTally();
+        f.reset();
+        msg.innerHTML = "<div class='ok-box'><b>Bill save ho gaya!</b> " + nb.inum + " — " + esc(party) + ", Total " + fmt(nb.val) + " (" + (intra ? "Intra-state: CGST + SGST" : "Inter-state: IGST") + ").<br />Ye bill GSTR-1 me jud gaya hai — ab JSON dobara download karoge to iske saath banegi.</div>";
+        window.scrollTo(0, 0);
+      });
+    }
+
+    /* ================= GST PORTAL ================= */
+    if (view === "gst") {
+      var S = { g1: null, g1Submitted: false, g1Filed: false, g1Arn: "", g3Paid: false, g3Filed: false, g3Arn: "", evcFor: "" };
+      var $ = function (id) { return document.getElementById(id); };
+      var captcha = "";
+      function newCaptcha() {
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; captcha = "";
+        for (var i = 0; i < 5; i++) captcha += chars[Math.floor(Math.random() * chars.length)];
+        $("g-cap-code").textContent = captcha;
+      }
+      newCaptcha();
+      function errIn(el, html) { el.innerHTML = "<div class='err-box'>" + html + "</div>"; }
+      function okIn(el, html) { el.innerHTML = "<div class='ok-box'>" + html + "</div>"; }
+      function setStep(n) {
+        document.querySelectorAll("#g-steps span").forEach(function (sp) {
+          var s = parseInt(sp.getAttribute("data-step"), 10);
+          sp.className = s < n ? "done" : s === n ? "on" : "";
+        });
+      }
+      function makeArn() {
+        var d = ""; for (var i = 0; i < 7; i++) d += Math.floor(Math.random() * 10);
+        return "AA241126" + d + "Z5";
+      }
+      function scrollToEl(el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+      $("g-login-btn").addEventListener("click", function () {
+        var gstin = $("g-gstin").value.trim().toUpperCase();
+        var pass = $("g-pass").value;
+        var cap = $("g-cap-in").value.trim().toUpperCase();
+        var m = $("g-login-msg");
+        if (!GSTIN_RE.test(gstin)) { errIn(m, "<b>Error!</b> Invalid GSTIN / Username format. GSTIN 15 character ka hota hai — jaise 24ABCDE1234F1Z5. <b>(Error Code: AUTH-1001)</b>"); return; }
+        if (gstin !== COMPANY.gstin) { errIn(m, "<b>Error!</b> Ye GSTIN is practice portal par registered nahi hai. Practice GSTIN <b>24ABCDE1234F1Z5</b> daalo. <b>(Error Code: AUTH-4032)</b>"); return; }
+        if (pass.length < 6) { errIn(m, "<b>Error!</b> Password kam se kam 6 character ka hona chahiye. <b>(Error Code: AUTH-1002)</b>"); return; }
+        if (cap !== captcha) { errIn(m, "<b>Error!</b> Invalid Captcha. Captcha galat hai — neeche naya captcha aaya hai, dhyaan se likho. <b>(Error Code: AUTH-1003)</b>"); newCaptcha(); $("g-cap-in").value = ""; return; }
+        $("g-login-view").classList.add("hidden");
+        $("g-dash-view").classList.remove("hidden");
+        $("g-userbox").innerHTML = "Welcome, <b>Shubham Traders</b><br />GSTIN: 24ABCDE1234F1Z5";
+        setStep(2);
+        okIn($("g-dash-msg"), "<b>Login successful!</b> Ab pehle <b>GSTR-1</b> kholo aur Tally wali JSON upload karo.");
+        window.scrollTo(0, 0);
+      });
+
+      $("g-open-g1").addEventListener("click", function () {
+        $("g-g1-card").classList.remove("hidden"); scrollToEl($("g-g1-card"));
+      });
+
+      function processJSON(text, srcName) {
+        var m = $("g-g1-msg");
+        var obj;
+        try { obj = JSON.parse(text); } catch (e) {
+          errIn(m, "<b>Error! Invalid JSON file.</b> Ye file sahi GSTR-1 JSON nahi hai. Tally se download ki hui asli (practice) JSON hi upload karo. <b>(Error Code: RET-JSON-001)</b>"); return;
+        }
+        if (!obj || !obj.gstin || !obj.fp) { errIn(m, "<b>Error!</b> JSON me GSTIN ya period (fp) nahi mila. Ye GSTR-1 ki file nahi lagti. <b>(Error Code: RET-JSON-002)</b>"); return; }
+        if (obj.gstin !== COMPANY.gstin) { errIn(m, "<b>Error! GSTIN mismatch.</b> File ka GSTIN <b>" + esc(obj.gstin) + "</b> hai, lekin login company ka GSTIN <b>24ABCDE1234F1Z5</b> hai. Dusri company ki JSON is return me upload nahi hogi. <b>(Error Code: RET-1004)</b>"); return; }
+        if (obj.fp !== COMPANY.fp) { errIn(m, "<b>Error! Period mismatch.</b> File ka period <b>" + esc(obj.fp) + "</b> hai, lekin ye return <b>November 2026 (112026)</b> ka hai. Sahi mahine ki JSON upload karo. <b>(Error Code: RET-1005)</b>"); return; }
+        var t = { b2bN: 0, b2bTx: 0, b2cN: 0, b2cTx: 0, txval: 0, iamt: 0, camt: 0, samt: 0 };
+        (obj.b2b || []).forEach(function (g) { (g.inv || []).forEach(function (inv) { t.b2bN++; (inv.itms || []).forEach(function (it) { var d = it.itm_det || {}; t.b2bTx += d.txval || 0; t.txval += d.txval || 0; t.iamt += d.iamt || 0; t.camt += d.camt || 0; t.samt += d.samt || 0; }); }); });
+        (obj.b2cs || []).forEach(function (e) { t.b2cN++; t.b2cTx += e.txval || 0; t.txval += e.txval || 0; t.iamt += e.iamt || 0; t.camt += e.camt || 0; t.samt += e.samt || 0; });
+        if (t.txval === 0) { errIn(m, "<b>Error!</b> JSON me koi invoice data nahi mila — khaali file se return nahi bharega. <b>(Error Code: RET-1006)</b>"); return; }
+        S.g1 = t;
+        $("g-g1-tbl").innerHTML =
+          "<tr><th>Section</th><th class='num'>Records</th><th class='num'>Taxable Value</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th></tr>" +
+          "<tr><td>4 — B2B Invoices</td><td class='num'>" + t.b2bN + "</td><td class='num'>" + fmt(t.b2bTx) + "</td><td class='num' colspan='3' style='text-align:center;'>— neeche total me —</td></tr>" +
+          "<tr><td>7 — B2C (Others)</td><td class='num'>" + t.b2cN + "</td><td class='num'>" + fmt(t.b2cTx) + "</td><td class='num' colspan='3' style='text-align:center;'>— neeche total me —</td></tr>" +
+          "<tr class='tot'><td>Total Outward Supply</td><td class='num'>" + (t.b2bN + t.b2cN) + "</td><td class='num'>" + fmt(t.txval) + "</td><td class='num'>" + fmt(t.iamt) + "</td><td class='num'>" + fmt(t.camt) + "</td><td class='num'>" + fmt(t.samt) + "</td></tr>";
+        $("g-g1-summary").classList.remove("hidden");
+        $("g1-status").textContent = "SUMMARY READY"; $("g1-status").className = "status ready";
+        okIn(m, "<b>JSON upload successful!</b> (" + esc(srcName) + ") Neeche summary check karo — Tally ke GSTR-1 se match hona chahiye. Phir SUBMIT dabao.");
+        setStep(3);
+      }
+      $("g-file").addEventListener("change", function () {
+        var f = $("g-file").files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { processJSON(String(r.result), f.name); };
+        r.onerror = function () { errIn($("g-g1-msg"), "<b>Error!</b> File padhi nahi gayi. Dobara try karo."); };
+        r.readAsText(f);
+      });
+      $("g-sample").addEventListener("click", function () { processJSON(JSON.stringify(buildGSTR1JSON()), "Sample GSTR-1 JSON (portal demo)"); });
+
+      $("g-g1-submit").addEventListener("click", function () {
+        if (!S.g1) { errIn($("g-g1-msg"), "<b>Error!</b> Pehle JSON upload karo, phir submit hoga."); return; }
+        S.g1Submitted = true;
+        $("g-g1-file").classList.remove("hidden");
+        okIn($("g-g1-result"), "<b>GSTR-1 Submitted!</b> Submit ka matlab hai data pakka lock ho gaya. Ab <b>FILE WITH EVC</b> dabakar OTP se file karo — usi ke baad ARN milega.");
+      });
+      $("g-g1-file").addEventListener("click", function () { openEvc("g1"); });
+
+      function openEvc(which) {
+        S.evcFor = which;
+        $("g-otp").value = ""; $("g-evc-msg").innerHTML = "";
+        $("g-evc-bg").classList.remove("hidden");
+      }
+      $("g-evc-cancel").addEventListener("click", function () { $("g-evc-bg").classList.add("hidden"); });
+      $("g-evc-verify").addEventListener("click", function () {
+        var otp = $("g-otp").value.trim();
+        if (!/^[0-9]{6}$/.test(otp)) { errIn($("g-evc-msg"), "<b>Error!</b> Invalid OTP. OTP pure <b>6 digit</b> ka hota hai — tumne " + otp.length + " character daale. <b>(Error Code: EVC-2001)</b>"); return; }
+        $("g-evc-bg").classList.add("hidden");
+        if (S.evcFor === "g1") {
+          S.g1Filed = true; S.g1Arn = makeArn();
+          $("g1-status").textContent = "FILED ✓"; $("g1-status").className = "status filed";
+          okIn($("g-g1-result"), "<b>GSTR-1 Filed Successfully!</b><br />Acknowledgement Reference Number (ARN):<br /><span class='g-arn'>" + S.g1Arn + "</span><br />Ab dashboard se <b>GSTR-3B</b> kholo.");
+          okIn($("g-dash-msg"), "<b>GSTR-1 file ho gaya</b> (ARN: " + S.g1Arn + "). Ab GSTR-3B bharo — tax ka hisaab aur ITC set-off wahan hoga.");
+          setStep(4);
+        } else {
+          S.g3Filed = true; S.g3Arn = makeArn();
+          $("g3-status").textContent = "FILED ✓"; $("g3-status").className = "status filed";
+          $("g-final-arns").innerHTML =
+            "<p>GSTR-1 ARN: <span class='g-arn'>" + S.g1Arn + "</span></p>" +
+            "<p>GSTR-3B ARN: <span class='g-arn'>" + S.g3Arn + "</span></p>" +
+            "<p style='color:#5a6a7d;font-size:.9rem;'>Dono ARN nakli hain — sirf practice ke liye. Asli portal par bhi bilkul yahi screen aur yahi ARN format milta hai.</p>";
+          $("g-final-card").classList.remove("hidden");
+          scrollToEl($("g-final-card"));
+          setStep(6);
+        }
+      });
+
+      $("g-open-g3").addEventListener("click", function () {
+        if (!S.g1Filed) {
+          errIn($("g-dash-msg"), "<b>Error!</b> GSTR-3B abhi nahi khulega — pehle <b>GSTR-1 file</b> karo. Asli kaam me bhi pehle GSTR-1, phir usi hisaab se GSTR-3B bharta hai. <b>(Error Code: RET-3001)</b>");
+          $("g-g1-card").classList.remove("hidden"); scrollToEl($("g-g1-card")); return;
+        }
+        var t = S.g1, it = itcTotals();
+        $("in-txval").value = t.txval; $("in-igst").value = t.iamt; $("in-cgst").value = t.camt; $("in-sgst").value = t.samt;
+        $("in-itc-igst").value = it.iamt; $("in-itc-cgst").value = it.camt; $("in-itc-sgst").value = it.samt;
+        $("g-itc-hint").innerHTML = "Eligible ITC (Tally ke purchase bill se): IGST <b>" + fmt(it.iamt) + "</b> · CGST <b>" + fmt(it.camt) + "</b> · SGST <b>" + fmt(it.samt) + "</b>. Isse zyada claim karoge to error aayegi.";
+        $("g-g3-card").classList.remove("hidden"); scrollToEl($("g-g3-card"));
+      });
+
+      $("g-g3-calc").addEventListener("click", function () {
+        var m = $("g-g3-msg");
+        function num(id) { var v = $(id).value; return v === "" ? NaN : parseFloat(v); }
+        var tx = num("in-txval"), li = num("in-igst"), lc = num("in-cgst"), ls = num("in-sgst");
+        var ii = num("in-itc-igst"), ic = num("in-itc-cgst"), isg = num("in-itc-sgst");
+        if ([tx, li, lc, ls, ii, ic, isg].some(isNaN)) { errIn(m, "<b>Error!</b> Saare box bharo — koi box khaali reh gaya to GSTR-3B save nahi hoga. <b>(Error Code: 3B-4001)</b>"); return; }
+        var t = S.g1, it = itcTotals(), eps = 0.01;
+        if (Math.abs(tx - t.txval) > eps || Math.abs(li - t.iamt) > eps || Math.abs(lc - t.camt) > eps || Math.abs(ls - t.samt) > eps) {
+          errIn(m, "<b>Error! GSTR-1 se mismatch.</b> Table 3.1 ka hisaab filed GSTR-1 se match nahi ho raha.<br />GSTR-1 ke hisaab se hona chahiye — Taxable: <b>" + fmt(t.txval) + "</b>, IGST: <b>" + fmt(t.iamt) + "</b>, CGST: <b>" + fmt(t.camt) + "</b>, SGST: <b>" + fmt(t.samt) + "</b>.<br />Galat rakam par return file karoge to notice aa sakta hai — pehle sahi karo. <b>(Error Code: 3B-4002)</b>"); return;
+        }
+        if (ii > it.iamt + eps) { errIn(m, "<b>Error! ITC zyada claim ho raha hai.</b> IGST ITC " + fmt(ii) + " claim kiya, lekin eligible sirf " + fmt(it.iamt) + " hai. Jo credit mila hi nahi, wo claim nahi ho sakta. <b>(Error Code: 3B-4003)</b>"); return; }
+        if (ic > it.camt + eps) { errIn(m, "<b>Error! ITC zyada claim ho raha hai.</b> CGST ITC " + fmt(ic) + " claim kiya, lekin eligible sirf " + fmt(it.camt) + " hai. <b>(Error Code: 3B-4003)</b>"); return; }
+        if (isg > it.samt + eps) { errIn(m, "<b>Error! ITC zyada claim ho raha hai.</b> SGST ITC " + fmt(isg) + " claim kiya, lekin eligible sirf " + fmt(it.samt) + " hai. <b>(Error Code: 3B-4003)</b>"); return; }
+        /* Set-off: IGST credit pehle IGST, phir CGST, phir SGST; CGST credit CGST phir IGST; SGST credit SGST phir IGST */
+        var L = { i: li, c: lc, s: ls }, C = { i: ii, c: ic, s: isg }, used = { i: 0, c: 0, s: 0 };
+        function pay(credit, head) { var p = Math.min(C[credit], L[head]); C[credit] -= p; L[head] -= p; used[credit] += p; }
+        pay("i", "i"); pay("i", "c"); pay("i", "s");
+        pay("c", "c"); pay("c", "i");
+        pay("s", "s"); pay("s", "i");
+        var cashTotal = L.i + L.c + L.s;
+        $("g-g3-result").innerHTML =
+          "<h3 style='color:#17356b;margin:18px 0 6px;'>Set-off ka Hisaab (Payment of Tax)</h3>" +
+          "<div class='tbl-scroll'><table class='tbl'><tr><th>Head</th><th class='num'>Total Liability</th><th class='num'>ITC se Set-off</th><th class='num'>Cash Payment</th></tr>" +
+          "<tr><td>IGST</td><td class='num'>" + fmt(li) + "</td><td class='num'>" + fmt(li - L.i) + "</td><td class='num'>" + fmt(L.i) + "</td></tr>" +
+          "<tr><td>CGST</td><td class='num'>" + fmt(lc) + "</td><td class='num'>" + fmt(lc - L.c) + "</td><td class='num'>" + fmt(L.c) + "</td></tr>" +
+          "<tr><td>SGST</td><td class='num'>" + fmt(ls) + "</td><td class='num'>" + fmt(ls - L.s) + "</td><td class='num'>" + fmt(L.s) + "</td></tr>" +
+          "<tr class='tot'><td>Total Cash Payable</td><td class='num'>" + fmt(li + lc + ls) + "</td><td class='num'>" + fmt((li + lc + ls) - cashTotal) + "</td><td class='num'>" + fmt(cashTotal) + "</td></tr></table></div>" +
+          "<div class='g-btnrow'><button class='g-btn' id='g-g3-pay'>Payment Karo — Challan PMT-06 Banao (" + fmt(cashTotal) + ")</button>" +
+          "<button class='g-btn green hidden' id='g-g3-file'>FILE GSTR-3B WITH EVC</button></div><div id='g-g3-paymsg'></div>";
+        okIn(m, "<b>Hisaab sahi hai!</b> ITC set-off ho gaya. Ab cash payment ka challan banao, phir EVC se file karo.");
+        $("g-g3-pay").addEventListener("click", function () {
+          S.g3Paid = true;
+          var cin = "241126000" + Math.floor(100000 + Math.random() * 900000);
+          okIn($("g-g3-paymsg"), "<b>Challan (PMT-06) ban gaya!</b> CIN: <b>" + cin + "</b> — Cash Ledger me " + fmt(cashTotal) + " jama ho gaya aur liability offset ho gayi. Ab <b>FILE GSTR-3B WITH EVC</b> dabao.");
+          $("g-g3-file").classList.remove("hidden");
+        });
+        $("g-g3-file").addEventListener("click", function () {
+          if (!S.g3Paid) { errIn($("g-g3-paymsg"), "<b>Error!</b> Pehle challan se payment karo — bina payment ke file nahi hoga."); return; }
+          openEvc("g3");
+        });
+        scrollToEl($("g-g3-result"));
+      });
+
+      $("g-restart").addEventListener("click", function () { window.location.reload(); });
+    }
+  })();
+  </script>
+  </body>
+</html>
