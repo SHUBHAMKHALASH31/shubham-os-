@@ -72,7 +72,8 @@
       .t-topbar .t-comp { font-size: .95rem; opacity: .95; }
       .t-topbar .t-right { margin-left: auto; font-size: .82rem; opacity: .9; text-align: right; }
       .t-menubar { background: #0f3460; color: #dbe7f5; display: flex; gap: 2px; padding: 4px 10px; flex-wrap: wrap; font-size: .9rem; }
-      .t-menubar span { padding: 5px 10px; border-radius: 4px; }
+      .t-menubar span { padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+      .t-menubar span:hover { background: rgba(255,255,255,.16); }
       .t-menubar span.on { background: #ffc627; color: #12263f; font-weight: 700; }
       .t-body { display: grid; grid-template-columns: 1fr 340px; gap: 0; min-height: calc(100vh - 150px); }
       @media (max-width: 820px) { .t-body { grid-template-columns: 1fr; } }
@@ -180,6 +181,35 @@
       .g-sec-head { background: #17356b; color: #fff; padding: 9px 14px; font-weight: 700; border-radius: 6px 6px 0 0; font-size: 1rem; }
       .g-breadcrumb { font-size: .85rem; color: #5a6a7d; margin-bottom: 12px; }
       .g-breadcrumb b { color: #17356b; }
+      /* --- Top menus: real-portal dropdowns --- */
+      .g-menubar, .g-nav { position: relative; }
+      .gmi { position: relative; display: inline-block; }
+      .gmi > button { background: none; border: 0; cursor: pointer; font: inherit; padding: 9px 13px; min-height: 2.25rem; }
+      .g-menubar .gmi > button { color: #17356b; font-weight: 600; font-size: .9rem; }
+      .g-menubar .gmi.on > button { background: #17356b; color: #fff; }
+      .g-nav .gmi > button { color: #c9d8f2; font-size: .9rem; padding: 6px 10px; }
+      .g-nav .gmi.on > button { background: #f4901e; color: #12263f; font-weight: 700; border-radius: 3px; }
+      .gmi > button:hover { text-decoration: underline; }
+      .gdd { display: none; position: absolute; top: 100%; left: 0; background: #fff; border: 1px solid #b9c6d4; box-shadow: 0 10px 28px rgba(10,25,47,.28); min-width: 264px; z-index: 60; padding: 6px 0; }
+      .gmi.open .gdd { display: block; }
+      .gdd button { display: block; width: 100%; background: none; border: 0; text-align: left; padding: 9px 16px; font-size: .9rem; color: #1c2733; cursor: pointer; min-height: 2.25rem; }
+      .gdd button:hover { background: #e7eef7; color: #17356b; }
+      .gdd .gdd-head { padding: 7px 16px 3px; font-size: .72rem; letter-spacing: .08em; font-weight: 700; color: #7a8798; text-transform: uppercase; }
+      .gdd hr { border: 0; border-top: 1px solid #e2e8f0; margin: 5px 0; }
+      @media (max-width: 720px) { .gdd { position: fixed; left: 10px; right: 10px; top: auto; min-width: 0; } }
+      .g-govbar button { background: none; border: 0; cursor: pointer; color: inherit; font: inherit; padding: 2px 4px; min-height: 1.6rem; }
+      .g-govbar button:hover { color: #17356b; text-decoration: underline; }
+      /* --- Portal inner pages (top-menu pages) --- */
+      .g-portal-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 640px) { .g-portal-tools { grid-template-columns: 1fr; } }
+      .g-portal-tools label, .g-single-form label { display: block; font-size: .85rem; font-weight: 600; color: #37475a; margin: 10px 0 4px; }
+      .g-portal-tools input, .g-portal-tools select, .g-single-form input, .g-single-form select { width: 100%; padding: 9px 10px; border: 1px solid #a9b7c6; border-radius: 4px; font-size: .95rem; background: #fff; color: #1c2733; }
+      .g-news { border-left: 4px solid #f4901e; background: #fff8ee; padding: 10px 14px; margin: 10px 0; font-size: .93rem; line-height: 1.55; color: #37475a; }
+      .g-linklist { list-style: none; margin: 0; padding: 0; }
+      .g-linklist li { border-bottom: 1px solid #e2e8f0; padding: 10px 2px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+      .g-linklist li span { color: #5a6a7d; font-size: .9rem; }
+      .g-linklist button.linklike { background: none; border: 0; color: #1a6bb5; font-weight: 600; cursor: pointer; font-size: .95rem; padding: 0; min-height: 0; text-align: left; }
+      .g-linklist button.linklike:hover { text-decoration: underline; }
     </style>
   </head>
   <body>
@@ -204,6 +234,7 @@
           <span class="opt-tag">Option 2 · Naye tab me khulega</span>
           <h2>GST Return Bharo (Practice)</h2>
           <p>gst.gov.in jaisi <b>same-to-same nakli portal screen</b> — login, Returns Dashboard aur <b>saare returns: GSTR-1, 2A, 2B, 3B, 4, 5, 6, 7, 8, 9, 9C, CMP-08</b>.
+          <b>Upar ke saare menu bhi asli jaise kaam karte hain</b> — Services, GST Law, Downloads, Search Taxpayer, Registration, Payments (Challan + teeno Ledger), Refunds, e-Way Bill aur Track Application Status.
           Tally wali JSON upload karo, return bharo, EVC se file karo aur <b>nakli ARN number</b> pao.</p>
           <span class="go">GST Portal kholo →</span>
         </a>
@@ -355,7 +386,7 @@
 
   <!-- ================= GST PORTAL ================= -->
   <div id="view-gst" class="app gst-app hidden">
-    <div class="g-govbar"><span><b>भारत सरकार</b> · Government of India</span><span>Ministry of Finance · Department of Revenue</span><span class="right"><span>Skip to Main Content</span><span>English ▾</span><span>A- A A+</span></span></div>
+    <div class="g-govbar"><span><b>भारत सरकार</b> · Government of India</span><span>Ministry of Finance · Department of Revenue</span><span class="right"><button type="button" id="g-skip">Skip to Main Content</button><button type="button" data-govlang>English ▾</button><span><button type="button" data-fontsz="-1">A-</button><button type="button" data-fontsz="0">A</button><button type="button" data-fontsz="1">A+</button></span></span></div>
     <div class="g-practice-strip">⚠ PRACTICE PORTAL — Ye asli gst.gov.in NAHI hai · Sab data nakli hai · Sirf seekhne ke liye</div>
     <div class="g-tri"></div>
     <div class="g-topbar g-topbar2">
@@ -363,10 +394,95 @@
       <div class="g-title">Goods and Services Tax<small>Government of India, States and Union Territories</small></div>
       <div class="g-user" id="g-userbox">Not Logged In</div>
     </div>
-    <div class="g-menubar"><span class="on">Home</span><span>Services</span><span>GST Law</span><span>Downloads</span><span>Search Taxpayer</span><span>Help &amp; Taxpayer Facilities</span><span>e-Way Bill System</span><span>New Return (Trial)</span></div>
-    <div class="g-nav"><span class="on">Dashboard</span><span>Registration</span><span>Returns</span><span>Payments</span><span>User Services</span><span>Refunds</span><span>e-Way Bill</span><span>Track Application Status</span></div>
+    <div class="g-menubar" id="g-menubar">
+      <span class="gmi on"><button type="button" data-page="pub-home">Home</button></span>
+      <span class="gmi"><button type="button">Services ▾</button><span class="gdd">
+        <span class="gdd-head">Registration</span>
+        <button type="button" data-page="reg-details">View Registration Details</button>
+        <button type="button" data-page="reg-certificate">View / Download Certificate</button>
+        <hr /><span class="gdd-head">Payments</span>
+        <button type="button" data-page="pay-challan">Create Challan (PMT-06)</button>
+        <button type="button" data-page="pay-cashledger">Electronic Cash Ledger</button>
+        <button type="button" data-page="pay-creditledger">Electronic Credit Ledger</button>
+        <button type="button" data-page="pay-liability">Electronic Liability Register</button>
+        <hr /><span class="gdd-head">Aur Services</span>
+        <button type="button" data-page="user-submissions">View My Submissions</button>
+        <button type="button" data-page="refund-track">Refunds — Track Application</button>
+        <button type="button" data-page="track-arn">Track Application Status</button>
+      </span></span>
+      <span class="gmi"><button type="button">GST Law ▾</button><span class="gdd">
+        <button type="button" data-page="law-acts">Acts — CGST / IGST / SGST / UTGST</button>
+        <button type="button" data-page="law-rules">Rules — CGST Rules, 2017</button>
+        <button type="button" data-page="law-notifications">Notifications</button>
+        <button type="button" data-page="law-circulars">Circulars &amp; Orders</button>
+      </span></span>
+      <span class="gmi"><button type="button">Downloads ▾</button><span class="gdd">
+        <button type="button" data-page="dl-tools">Offline Tools</button>
+        <button type="button" data-page="dl-forms">Forms — GSTR / PMT / REG</button>
+        <button type="button" data-page="dl-manuals">User Manuals &amp; FAQs (PDF)</button>
+      </span></span>
+      <span class="gmi"><button type="button">Search Taxpayer ▾</button><span class="gdd">
+        <button type="button" data-page="search-gstin">Search by GSTIN / UIN</button>
+        <button type="button" data-page="search-pan">Search by PAN</button>
+        <button type="button" data-page="search-optin">Search Opted-in / Opted-out Taxpayers</button>
+      </span></span>
+      <span class="gmi"><button type="button">Help &amp; Taxpayer Facilities ▾</button><span class="gdd">
+        <button type="button" data-page="help-faq">Help &amp; FAQs</button>
+        <button type="button" data-page="help-manuals">User Manuals</button>
+        <button type="button" data-page="help-videos">Videos — Return Filing</button>
+        <button type="button" data-page="help-system">System Requirements</button>
+        <button type="button" data-page="help-holidays">Holiday List 2026</button>
+      </span></span>
+      <span class="gmi"><button type="button" data-page="eway">e-Way Bill System</button></span>
+      <span class="gmi"><button type="button" data-page="newreturn">New Return (Trial)</button></span>
+    </div>
+    <div class="g-nav" id="g-nav">
+      <span class="gmi on"><button type="button" data-page="dashboard">Dashboard</button></span>
+      <span class="gmi"><button type="button">Registration ▾</button><span class="gdd">
+        <button type="button" data-page="reg-details">View Registration Details</button>
+        <button type="button" data-page="reg-certificate">Download Registration Certificate (REG-06)</button>
+        <button type="button" data-page="reg-amend">Amendment of Registration</button>
+        <button type="button" data-page="reg-qrmp">QRMP Scheme — Opt-in / Opt-out</button>
+      </span></span>
+      <span class="gmi"><button type="button">Returns ▾</button><span class="gdd">
+        <button type="button" data-page="dashboard">Returns Dashboard</button>
+        <button type="button" data-page="ret-filed">View Filed Returns</button>
+        <button type="button" data-page="ret-search">Search Return Filing Status (ARN)</button>
+      </span></span>
+      <span class="gmi"><button type="button">Payments ▾</button><span class="gdd">
+        <button type="button" data-page="pay-challan">Create Challan</button>
+        <button type="button" data-page="pay-history">Payment History / Track Payment Status</button>
+        <button type="button" data-page="pay-cashledger">Electronic Cash Ledger</button>
+        <button type="button" data-page="pay-creditledger">Electronic Credit Ledger</button>
+        <button type="button" data-page="pay-liability">Electronic Liability Register</button>
+      </span></span>
+      <span class="gmi"><button type="button">User Services ▾</button><span class="gdd">
+        <button type="button" data-page="reg-certificate">View / Download Certificates</button>
+        <button type="button" data-page="user-submissions">View My Submissions</button>
+        <button type="button" data-page="user-hsn">Search HSN Code</button>
+        <button type="button" data-page="help-holidays">Holiday List</button>
+        <button type="button" data-page="user-lut">Furnish Letter of Undertaking (LUT)</button>
+      </span></span>
+      <span class="gmi"><button type="button">Refunds ▾</button><span class="gdd">
+        <button type="button" data-page="refund-apply">Apply for Refund (RFD-01)</button>
+        <button type="button" data-page="refund-track">Track Application Status</button>
+      </span></span>
+      <span class="gmi"><button type="button" data-page="eway">e-Way Bill</button></span>
+      <span class="gmi"><button type="button" data-page="track-arn">Track Application Status</button></span>
+    </div>
 
-    <div class="g-main">
+    <div class="g-main" id="g-main">
+
+      <!-- PORTAL INNER PAGE (top menus se khulti hai) -->
+      <div id="g-portal-view" class="hidden">
+        <div class="g-breadcrumb" id="g-portal-crumb">Home › <b>Page</b></div>
+        <div class="g-card">
+          <div class="g-sec-head" id="g-portal-head">Page</div>
+          <div id="g-portal-msg" style="margin-top:12px;"></div>
+          <div id="g-portal-body" style="margin-top:10px;"></div>
+          <div class="g-btnrow"><button class="g-btn" id="g-portal-back">← Dashboard / Home par Wapas</button></div>
+        </div>
+      </div>
 
       <!-- LOGIN -->
       <div id="g-login-view">
@@ -606,6 +722,25 @@
       document.querySelectorAll("[data-tgo]").forEach(function (b) {
         b.addEventListener("click", function () { showPanel(b.getAttribute("data-tgo")); });
       });
+      /* Upar wali Tally menu bar — asli Tally ki tarah kaam kare */
+      var TMENU = { "Gateway": "gateway", "Company": "gateway", "Data": "daybook", "Exchange": "gstr1", "Go To": "daybook", "Reports": "gstr1", "Help": "gateway" };
+      document.querySelectorAll(".t-menubar span").forEach(function (sp) {
+        sp.addEventListener("click", function () {
+          document.querySelectorAll(".t-menubar span").forEach(function (x) { x.classList.remove("on"); });
+          sp.classList.add("on");
+          var target = TMENU[sp.textContent.trim()] || "gateway";
+          showPanel(target);
+          if (sp.textContent.trim() === "Help") {
+            document.getElementById("t-daybook-msg").innerHTML = "";
+            var gp = document.querySelector("[data-tpanel='gateway']");
+            var old = gp.querySelector(".t-help-note"); if (old) old.remove();
+            var note = document.createElement("div");
+            note.className = "t-help-note ok-box";
+            note.innerHTML = "<b>TallyPrime Help (Practice):</b> Gateway se Company khulti hai · <b>F8</b> = Sales Voucher · <b>Alt+G (Go To)</b> = koi bhi report · <b>Display More Reports → GST Reports → GSTR-1</b> se JSON export hota hai. Ye practice version hai — asli Tally me bhi yahi shortcut chalte hain.";
+            gp.insertBefore(note, gp.firstChild);
+          }
+        });
+      });
       function taxCells(s) { return "<td class='num'>" + fmt(s.iamt) + "</td><td class='num'>" + fmt(s.camt) + "</td><td class='num'>" + fmt(s.samt) + "</td>"; }
       function renderTally() {
         document.getElementById("t-count-sales").textContent = sales.length + " bills";
@@ -691,7 +826,7 @@
 
     /* ================= GST PORTAL ================= */
     if (view === "gst") {
-      var S = { g1: null, g1Submitted: false, g1Filed: false, g1Arn: "", g3Paid: false, g3Filed: false, g3Arn: "", g9Filed: false, g9Arn: "", g9cFiled: false, g9cArn: "", evcFor: "" };
+      var S = { loggedIn: false, g1: null, g1Submitted: false, g1Filed: false, g1Arn: "", g3Paid: false, g3Filed: false, g3Arn: "", g3ChallanCin: "", g9Filed: false, g9Arn: "", g9cFiled: false, g9cArn: "", evcFor: "", ewbs: [] };
       var $ = function (id) { return document.getElementById(id); };
       var captcha = "";
       function newCaptcha() {
@@ -714,6 +849,322 @@
       }
       function scrollToEl(el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
+      /* ============ TOP MENUS — asli portal jaisi saari pages ============ */
+      var TAXPAYERS = {};
+      TAXPAYERS[COMPANY.gstin] = { name: "Shubham Traders", legal: "Shubham Traders", type: "Regular", state: "Gujarat (24)", status: "Active", regDate: "01-Apr-2026" };
+      sales.concat(purchases).forEach(function (x) { if (x.ctin && !TAXPAYERS[x.ctin]) TAXPAYERS[x.ctin] = { name: x.party, legal: x.party, type: "Regular", state: x.ctin.slice(0, 2) === "27" ? "Maharashtra (27)" : "Gujarat (24)", status: "Active", regDate: "—" }; });
+      var HSN_DATA = [
+        { code: "8517", desc: "Mobile phones / telephone sets", rate: "18%" },
+        { code: "8471", desc: "Computers, laptops & data processing machines", rate: "18%" },
+        { code: "6205", desc: "Men's / boys' shirts (garments)", rate: "12%" },
+        { code: "5208", desc: "Woven fabrics of cotton (textiles)", rate: "5%" },
+        { code: "4820", desc: "Registers, notebooks, stationery", rate: "12%" },
+        { code: "2106", desc: "Food preparations", rate: "18%" },
+        { code: "9983", desc: "Professional / business services (SAC)", rate: "18%" }
+      ];
+      function cashPayable() { var t = outTotals(), it = itcTotals(); var liab = t.iamt + t.camt + t.samt, itc = it.iamt + it.camt + it.samt; return Math.max(0, liab - itc); }
+      function tblHtml(rows) { return "<div class='tbl-scroll'><table class='tbl'>" + rows + "</table></div>"; }
+      function kvHtml(rows) { var h = ""; rows.forEach(function (r) { h += "<tr><td style='width:42%;color:#5a6a7d;'>" + r[0] + "</td><td><b>" + r[1] + "</b></td></tr>"; }); return tblHtml(h); }
+      function portalShow() { $("g-portal-view").classList.remove("hidden"); $("g-login-view").classList.add("hidden"); if (!S.loggedIn) $("g-dash-view").classList.add("hidden"); window.scrollTo(0, 0); }
+      function portalBack() {
+        $("g-portal-view").classList.add("hidden");
+        if (S.loggedIn) { $("g-dash-view").classList.remove("hidden"); } else { $("g-login-view").classList.remove("hidden"); }
+        window.scrollTo(0, 0);
+      }
+      $("g-portal-back").addEventListener("click", portalBack);
+      $("g-skip").addEventListener("click", function () { $("g-main").scrollIntoView({ behavior: "smooth" }); });
+      document.querySelectorAll("[data-fontsz]").forEach(function (b) { b.addEventListener("click", function () { var v = b.getAttribute("data-fontsz"); document.querySelector(".g-main").style.fontSize = v === "1" ? "1.07rem" : v === "-1" ? ".93rem" : ""; }); });
+      document.querySelector("[data-govlang]").addEventListener("click", function () { alertPracticeLang(); });
+      function alertPracticeLang() { portalRender("pub-home", "<b>Language:</b> Practice portal abhi English + Hinglish me hai — asli portal par Hindi / Gujarati sahit 12+ language milti hain."); }
+
+      var LOGIN_PAGES = { "reg-details": 1, "reg-amend": 1, "reg-qrmp": 1, "pay-challan": 1, "pay-cashledger": 1, "pay-creditledger": 1, "pay-liability": 1, "pay-history": 1, "user-submissions": 1, "refund-apply": 1, "user-lut": 1, "ret-filed": 1, "eway": 1 };
+      function needLogin(key) {
+        if (LOGIN_PAGES[key] && !S.loggedIn) {
+          portalShow(); $("g-portal-head").textContent = "Login Required";
+          $("g-portal-crumb").innerHTML = "Home › Services › <b>Login Required</b>";
+          errIn($("g-portal-msg"), "<b>Error!</b> Ye service sirf login ke baad khulti hai — bilkul asli portal ki tarah. Pehle neeche wale form se practice login karo (GSTIN: 24ABCDE1234F1Z5), phir yehi menu dobara kholo. <b>(Error Code: AUTH-LOGIN-01)</b>");
+          $("g-portal-body").innerHTML = "<p class='sub'>Asli gst.gov.in par bhi Registration, Payments, Ledgers, Refund aur e-Way Bill — sab login ke andar hote hain. Public pages (GST Law, Downloads, Search Taxpayer, Help) bina login ke khulte hain — wo abhi bhi khulenge, try karke dekho.</p>";
+          return true;
+        }
+        return false;
+      }
+      function portalRender(key, flashMsg) {
+        if (key === "dashboard") { document.querySelectorAll(".gmi.open").forEach(function (m) { m.classList.remove("open"); }); if (S.loggedIn) { portalBack(); } else { portalShow(); $("g-portal-view").classList.add("hidden"); $("g-login-view").classList.remove("hidden"); window.scrollTo(0, 0); } return; }
+        if (needLogin(key)) return;
+        portalShow();
+        $("g-portal-msg").innerHTML = flashMsg ? "<div class='warn-box'>" + flashMsg + "</div>" : "";
+        var head = "", crumb = "", body = "";
+        var t = outTotals(), it = itcTotals();
+        function tbl(rows) { return "<div class='tbl-scroll'><table class='tbl'>" + rows + "</table></div>"; }
+        function kv(rows) { var h = ""; rows.forEach(function (r) { h += "<tr><td style='width:42%;color:#5a6a7d;'>" + r[0] + "</td><td><b>" + r[1] + "</b></td></tr>"; }); return tbl(h); }
+        if (key === "pub-home") {
+          head = "Goods and Services Tax — Home"; crumb = "<b>Home</b>";
+          body = "<p class='sub'>Ye practice portal ka public home page hai — asli gst.gov.in ke home par jaise News, Updates aur Due Dates dikhte hain, waisa hi yahan bhi hai.</p>" +
+            "<div class='g-news'><b>News &amp; Updates:</b> GSTR-1 ki due date har mahine ki <b>11th</b> aur GSTR-3B ki <b>20th</b> hoti hai. November 2026 ke return is practice portal par file karke seekho.</div>" +
+            "<div class='g-news'><b>System Update:</b> GSTR-2B har mahine ki 14th ko generate hota hai — ITC claim hamesha 2B se hi karo.</div>" +
+            "<h3 style='color:#17356b;'>Quick Links</h3><ul class='g-linklist'>" +
+            "<li><button class='linklike' data-page='search-gstin'>Search Taxpayer — GSTIN se details dekho</button><span>Bina login ke</span></li>" +
+            "<li><button class='linklike' data-page='law-acts'>GST Law — Acts &amp; Rules</button><span>Bina login ke</span></li>" +
+            "<li><button class='linklike' data-page='dl-tools'>Downloads — Offline Tools</button><span>Bina login ke</span></li>" +
+            "<li><button class='linklike' data-page='help-faq'>Help &amp; FAQs</button><span>Bina login ke</span></li></ul>" +
+            "<p class='sub'>Baaki services (Registration, Payments, Returns) ke liye pehle login karo.</p>";
+        } else if (key === "reg-details") {
+          head = "Registration — View Registration Details"; crumb = "Dashboard › Registration › <b>View Registration Details</b>";
+          body = kv([["GSTIN", "24ABCDE1234F1Z5"], ["Legal Name of Business", "Shubham Traders"], ["Trade Name", "Shubham Traders"], ["Constitution of Business", "Proprietorship"], ["Address of Principal Place of Business", "Shop No. 12, CG Road, Ahmedabad, Gujarat — 380009"], ["Type of Registration", "Regular"], ["Administrative Office", "State — Gujarat"], ["Date of Registration", "01-Apr-2026"], ["Date of Issue of Certificate", "01-Apr-2026"], ["Period of Validity", "From 01-Apr-2026 · To — (Regular: koi expiry nahi)"], ["Status", "Active"]]) +
+            "<p class='sub' style='margin-top:10px;'>Asli portal par yahi details Registration Certificate (REG-06) me bhi dikhti hain. Galat detail ho to <b>Amendment of Registration</b> se badli jati hai.</p>";
+        } else if (key === "reg-certificate") {
+          head = "View / Download Certificates"; crumb = "Dashboard › User Services › <b>Certificates</b>";
+          body = "<ul class='g-linklist'><li><button class='linklike' id='p-dl-cert'>Registration Certificate — Form GST REG-06</button><span>Issued: 01-Apr-2026</span></li></ul>" +
+            "<div id='p-cert-msg'></div>" +
+            "<p class='sub'>Certificate shop / office me lagana padta hai — asli kaam me ye PDF download karke print karte hain. Practice me button dabane par certificate ka preview-text download hoga.</p>";
+        } else if (key === "reg-amend") {
+          head = "Amendment of Registration"; crumb = "Dashboard › Registration › <b>Amendment</b>";
+          body = "<div class='warn-box'><b>Practice Note:</b> Amendment matlab registration ki detail badalna — jaise address, mobile number, trade name. Core fields (PAN, Constitution, State) isse nahi badalte.</div>" +
+            "<div class='g-single-form'><label>Kaunsi detail badalni hai?</label><select id='p-amend-field'><option>Address of Principal Place of Business</option><option>Trade Name</option><option>Mobile Number / Email (Authorised Signatory)</option><option>Additional Place of Business jodo</option></select>" +
+            "<label>Nayi detail likho</label><input id='p-amend-val' type='text' placeholder='Jaise: Shop No. 21, SG Highway, Ahmedabad' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-amend-btn'>SUBMIT AMENDMENT (REG-14)</button></div><div id='p-amend-msg'></div>";
+        } else if (key === "reg-qrmp") {
+          head = "QRMP Scheme — Quarterly Return Monthly Payment"; crumb = "Dashboard › Registration › <b>QRMP Scheme</b>";
+          body = "<p class='sub'>Turnover ₹5 crore tak wale taxpayer chaaho to <b>quarterly GSTR-1 / GSTR-3B</b> bhar sakte hain (QRMP). Shubham Traders abhi <b>Monthly</b> filer hai.</p>" +
+            tbl("<tr><th>Scheme</th><th>Status</th><th>Matlab</th></tr><tr><td>Monthly Filing</td><td><b>Opted — Current</b></td><td>Har mahine GSTR-1 (11th) + GSTR-3B (20th)</td></tr><tr><td>QRMP (Quarterly)</td><td>Not Opted</td><td>Return 3 mahine me ek baar, tax har mahine PMT-06 se</td></tr>") +
+            "<div class='g-btnrow'><button class='g-btn ghost' id='p-qrmp-btn'>QRMP ke liye Opt-in Karo (Practice)</button></div><div id='p-qrmp-msg'></div>";
+        } else if (key === "pay-challan") {
+          head = "Payments — Create Challan (Form PMT-06)"; crumb = "Dashboard › Payments › <b>Create Challan</b>";
+          var cp = cashPayable();
+          body = "<p class='sub'>Tax cash me bharna ho to pehle challan banta hai. November 2026 ka hisaab: total liability " + fmt(t.iamt + t.camt + t.samt) + " − ITC " + fmt(it.iamt + it.camt + it.samt) + " = <b>Cash Payable " + fmt(cp) + "</b>.</p>" +
+            "<div class='g-portal-tools'><div><label>IGST (₹)</label><input id='p-ch-igst' type='number' value='0' /></div><div><label>CGST (₹)</label><input id='p-ch-cgst' type='number' value='" + Math.round(cp / 2) + "' /></div><div><label>SGST (₹)</label><input id='p-ch-sgst' type='number' value='" + (cp - Math.round(cp / 2)) + "' /></div><div><label>Payment Mode</label><select id='p-ch-mode'><option>Net Banking</option><option>UPI</option><option>NEFT / RTGS</option><option>Debit / Credit Card</option></select></div></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-ch-btn'>GENERATE CHALLAN</button></div><div id='p-ch-msg'></div>";
+        } else if (key === "pay-cashledger") {
+          head = "Electronic Cash Ledger"; crumb = "Dashboard › Payments › <b>Electronic Cash Ledger</b>";
+          var bal = S.g3Paid ? 0 : 0;
+          body = "<p class='sub'>Cash Ledger matlab portal par tumhara cash khata — challan se jama paisa aur usse kata tax, sab yahan dikhta hai. GSTIN: 24ABCDE1234F1Z5 · Period: November 2026</p>" +
+            tbl("<tr><th>Date</th><th>Reference (CIN / ARN)</th><th>Type</th><th class='num'>IGST</th><th class='num'>CGST</th><th class='num'>SGST</th><th class='num'>Balance</th></tr>" +
+            (S.g3Paid ? "<tr><td>Nov 2026</td><td>" + (S.g3ChallanCin || "PMT-06 Challan") + "</td><td>Deposit via Challan</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>" + fmt(cashPayable()) + "</td></tr><tr><td>Nov 2026</td><td>" + (S.g3Arn || "GSTR-3B") + "</td><td>Liability Paid (GSTR-3B)</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>₹ 0.00</td></tr>" : "<tr><td colspan='7'>Abhi koi cash deposit nahi hai. GSTR-3B bharte waqt jab PMT-06 challan banega, uski entry yahan aayegi. Usse pehle yahan balance <b>₹ 0.00</b> dikhta hai — asli portal par bhi aisa hi hota hai.</td></tr>")) +
+            "<p class='sub' style='margin-top:8px;'><b>Closing Balance: ₹ 0.00</b></p>";
+        } else if (key === "pay-creditledger") {
+          head = "Electronic Credit Ledger"; crumb = "Dashboard › Payments › <b>Electronic Credit Ledger</b>";
+          body = "<p class='sub'>Credit Ledger me ITC rehta hai — purchase par mila credit. GSTR-3B ke set-off ke baad bacha hua credit agle mahine kaam aata hai.</p>" +
+            tbl("<tr><th>Date</th><th>Reference</th><th class='num'>IGST Credit</th><th class='num'>CGST Credit</th><th class='num'>SGST Credit</th></tr>" +
+            "<tr><td>14-Dec-2026</td><td>ITC Accrued — GSTR-2B (Nov 2026)</td><td class='num'>" + fmt(it.iamt) + "</td><td class='num'>" + fmt(it.camt) + "</td><td class='num'>" + fmt(it.samt) + "</td></tr>" +
+            (S.g3Filed ? "<tr><td>Nov 2026</td><td>ITC Utilised — GSTR-3B set-off</td><td class='num'>− " + fmt(it.iamt) + "</td><td class='num'>− " + fmt(it.camt) + "</td><td class='num'>− " + fmt(it.samt) + "</td></tr><tr class='tot'><td colspan='2'>Closing Balance</td><td class='num'>₹ 0.00</td><td class='num'>₹ 0.00</td><td class='num'>₹ 0.00</td></tr>" : "<tr class='tot'><td colspan='2'>Available Balance (GSTR-3B file hone par utilise hoga)</td><td class='num'>" + fmt(it.iamt) + "</td><td class='num'>" + fmt(it.camt) + "</td><td class='num'>" + fmt(it.samt) + "</td></tr>"));
+        } else if (key === "pay-liability") {
+          head = "Electronic Liability Register (Part-I)"; crumb = "Dashboard › Payments › <b>Electronic Liability Register</b>";
+          body = "<p class='sub'>Liability Register me har return ki dena-daari (liability) likhi jati hai — kitna tax banna, kitna ITC/cash se kata, kitna baki.</p>" +
+            tbl("<tr><th>Period</th><th>Return</th><th class='num'>Liability (Tax)</th><th class='num'>ITC se Paid</th><th class='num'>Cash se Paid</th><th class='num'>Balance</th></tr>" +
+            "<tr><td>Nov 2026</td><td>GSTR-3B</td><td class='num'>" + fmt(t.iamt + t.camt + t.samt) + "</td><td class='num'>" + (S.g3Filed ? fmt(it.iamt + it.camt + it.samt) : "—") + "</td><td class='num'>" + (S.g3Filed ? fmt(cashPayable()) : "—") + "</td><td class='num'>" + (S.g3Filed ? "₹ 0.00" : fmt(t.iamt + t.camt + t.samt)) + "</td></tr>") +
+            "<p class='sub' style='margin-top:8px;'>" + (S.g3Filed ? "GSTR-3B file ho gaya hai, isliye liability NIL ho gayi hai ✓" : "GSTR-3B file karne ke baad yahan paid entries aur NIL balance dikhega.") + "</p>";
+        } else if (key === "pay-history") {
+          head = "Track Payment Status / Payment History"; crumb = "Dashboard › Payments › <b>Track Payment Status</b>";
+          body = (S.g3Paid ? "<p class='sub'>November 2026 ka challan:</p>" + tbl("<tr><th>CIN</th><th>Date</th><th>Mode</th><th class='num'>Amount</th><th>Status</th></tr><tr><td>" + (S.g3ChallanCin || "—") + "</td><td>Nov 2026</td><td>Online (Practice)</td><td class='num'>" + fmt(cashPayable()) + "</td><td><b>Paid ✓</b></td></tr>") : "<div class='warn-box'>Abhi tak koi payment nahi hua hai. Pehle GSTR-3B ke flow me challan banao, ya upar <b>Create Challan</b> se PMT-06 banao — phir uski entry yahan dikhegi.</div>") +
+            "<div class='g-single-form'><label>CPIN daalkar status check karo (14-digit)</label><input id='p-cpin' type='text' maxlength='14' placeholder='Jaise: 24111234567890' /></div><div class='g-btnrow'><button class='g-btn' id='p-cpin-btn'>TRACK</button></div><div id='p-cpin-msg'></div>";
+        } else if (key === "user-submissions") {
+          head = "View My Submissions"; crumb = "Dashboard › User Services › <b>View My Submissions</b>";
+          var rows = "<tr><th>Date</th><th>Form / Return</th><th>Period</th><th>ARN / Reference</th><th>Status</th></tr>";
+          if (S.g1Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td><b>Filed ✓</b></td></tr>";
+          if (S.g3Filed) rows += "<tr><td>Nov 2026</td><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td><b>Filed ✓</b></td></tr>";
+          if (S.g9Filed) rows += "<tr><td>FY 2026-27</td><td>GSTR-9</td><td>Annual</td><td>" + S.g9Arn + "</td><td><b>Filed ✓</b></td></tr>";
+          if (!S.g1Filed && !S.g3Filed && !S.g9Filed) rows += "<tr><td colspan='5'>Abhi koi submission nahi hai. Jaise-jaise return file karoge, unki list ARN ke saath yahan aati jayegi — asli portal par bhi yahi hota hai.</td></tr>";
+          body = tbl(rows) + "<p class='sub' style='margin-top:8px;'>Har filed cheez ka sabse bada saboot uska <b>ARN</b> hota hai — yahi list kaam ke time kaam aati hai.</p>";
+        } else if (key === "user-hsn") {
+          head = "Search HSN Code"; crumb = "Dashboard › User Services › <b>Search HSN Code</b>";
+          body = "<p class='sub'>Bill banate waqt item ka HSN code aur GST rate yahi se confirm karte hain. Code ya item ka naam likhkar search karo.</p>" +
+            "<div class='g-single-form'><label>HSN Code ya Item ka naam</label><input id='p-hsn-q' type='text' placeholder='Jaise: 8517 ya mobile' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-hsn-btn'>SEARCH</button></div><div id='p-hsn-msg'></div><div id='p-hsn-res'></div>";
+        } else if (key === "user-lut") {
+          head = "Furnish Letter of Undertaking (LUT) — GST RFD-11"; crumb = "Dashboard › User Services › <b>LUT</b>";
+          body = "<p class='sub'>Export bina tax diye karna ho to pehle LUT bharte hain. Shubham Traders ne abhi tak koi export / LUT nahi kiya hai.</p><div class='warn-box'><b>Status:</b> FY 2026-27 ke liye koi LUT furnish nahi hua hai. Asli kaam me export shuru karne se <b>pehle</b> LUT bharna padta hai, warna IGST bharna padega.</div>";
+        } else if (key === "refund-apply") {
+          head = "Apply for Refund — Form GST RFD-01"; crumb = "Dashboard › Refunds › <b>Apply for Refund</b>";
+          body = "<p class='sub'>Refund tab milta hai jab tax zyada bhar diya ho, export par ITC jama ho, ya inverted duty structure ho.</p>" +
+            "<div class='g-single-form'><label>Refund ka Ground chuno</label><select id='p-rf-ground'><option>Excess payment of tax</option><option>Export of goods / services — with payment of tax</option><option>ITC accumulated — Inverted Tax Structure</option><option>Excess balance in Electronic Cash Ledger</option></select></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-rf-btn'>CREATE REFUND APPLICATION (Practice)</button></div><div id='p-rf-msg'></div>";
+        } else if (key === "refund-track") {
+          head = "Refunds — Track Application Status"; crumb = "Dashboard › Refunds › <b>Track Application Status</b>";
+          body = "<p class='sub'>Refund application ka ARN daalo — status dikhega. Shubham Traders ne abhi tak koi refund apply nahi kiya hai.</p>" +
+            "<div class='g-single-form'><label>ARN Number</label><input id='p-rf-arn' type='text' maxlength='15' placeholder='AA2411...' style='text-transform:uppercase' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-rf-track-btn'>TRACK STATUS</button></div><div id='p-rf-track-msg'></div>";
+        } else if (key === "track-arn") {
+          head = "Track Application Status"; crumb = "Home › <b>Track Application Status</b>";
+          body = "<p class='sub'>Koi bhi application / return file karne par mila <b>ARN (15 character)</b> daalo — uska status dikhega. Apne filed GSTR-1 / GSTR-3B ka ARN daalkar try karo.</p>" +
+            "<div class='g-single-form'><label>ARN *</label><input id='p-arn' type='text' maxlength='15' placeholder='AA241126.......Z5' style='text-transform:uppercase' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-arn-btn'>TRACK STATUS</button></div><div id='p-arn-msg'></div>";
+        } else if (key === "ret-filed") {
+          head = "View Filed Returns"; crumb = "Dashboard › Returns › <b>View Filed Returns</b>";
+          var r2 = "<tr><th>Return</th><th>Period</th><th>ARN</th><th>Mode</th><th>Status</th></tr>";
+          if (S.g1Filed) r2 += "<tr><td>GSTR-1</td><td>Nov 2026</td><td>" + S.g1Arn + "</td><td>Online (JSON)</td><td><b>Filed ✓</b></td></tr>";
+          if (S.g3Filed) r2 += "<tr><td>GSTR-3B</td><td>Nov 2026</td><td>" + S.g3Arn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
+          if (S.g9Filed) r2 += "<tr><td>GSTR-9</td><td>FY 2026-27</td><td>" + S.g9Arn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
+          if (S.g9cFiled) r2 += "<tr><td>GSTR-9C</td><td>FY 2026-27</td><td>" + S.g9cArn + "</td><td>Online</td><td><b>Filed ✓</b></td></tr>";
+          if (!S.g1Filed && !S.g3Filed) r2 += "<tr><td colspan='5'>Is period me abhi koi return filed nahi hai. GSTR-1 file karoge to sabse pehli entry yahan aayegi.</td></tr>";
+          body = tbl(r2);
+        } else if (key === "ret-search") {
+          portalRender("track-arn"); return;
+        } else if (key === "eway") {
+          head = "e-Way Bill System"; crumb = "Dashboard › <b>e-Way Bill</b>";
+          var opts = ""; sales.forEach(function (s) { opts += "<option value='" + s.inum + "'>" + s.inum + " — " + esc(s.party) + " — " + fmt(s.val) + "</option>"; });
+          body = "<p class='sub'>Maal ki value <b>₹50,000 se zyada</b> ho aur maal ek jagah se dusri jagah jaye, to gaadi nikalne se <b>pehle</b> e-Way Bill banta hai. Neeche kisi sale bill ka e-Way Bill banakar dekho.</p>" +
+            "<div class='g-portal-tools'><div><label>Invoice chuno</label><select id='p-ewb-inv'>" + opts + "</select></div>" +
+            "<div><label>Vehicle Number * (Jaise: GJ01AB1234)</label><input id='p-ewb-veh' type='text' placeholder='GJ01AB1234' style='text-transform:uppercase' /></div>" +
+            "<div><label>Distance (km) *</label><input id='p-ewb-dist' type='number' placeholder='25' /></div>" +
+            "<div><label>Transporter / From — To</label><input id='p-ewb-route' type='text' value='Ahmedabad → Ahmedabad' /></div></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-ewb-btn'>GENERATE E-WAY BILL</button></div><div id='p-ewb-msg'></div><div id='p-ewb-list'>" + ewbListHtml() + "</div>";
+        } else if (key === "search-gstin") {
+          head = "Search Taxpayer — Search by GSTIN / UIN"; crumb = "Home › Search Taxpayer › <b>Search by GSTIN</b>";
+          body = "<p class='sub'>Kisi bhi party ka GSTIN daalkar uski asli registration details dekho — naya customer / supplier jodne se pehle yahi check karte hain. Try karo: <b>24ABCDE1234F1Z5</b> (apni company) ya kisi party ka GSTIN Tally ke bill se.</p>" +
+            "<div class='g-single-form'><label>GSTIN / UIN *</label><input id='p-sg' type='text' maxlength='15' placeholder='24ABCDE1234F1Z5' style='text-transform:uppercase' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-sg-btn'>SEARCH</button></div><div id='p-sg-msg'></div><div id='p-sg-res'></div>";
+        } else if (key === "search-pan") {
+          head = "Search Taxpayer — Search by PAN"; crumb = "Home › Search Taxpayer › <b>Search by PAN</b>";
+          body = "<p class='sub'>PAN daalne par us PAN ke saare GSTIN (har state ke) dikhte hain. Apna PAN try karo: <b>ABCDE1234F</b></p>" +
+            "<div class='g-single-form'><label>PAN * (10 character)</label><input id='p-pan' type='text' maxlength='10' placeholder='ABCDE1234F' style='text-transform:uppercase' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-pan-btn'>SEARCH</button></div><div id='p-pan-msg'></div><div id='p-pan-res'></div>";
+        } else if (key === "search-optin") {
+          head = "Search Opted-in / Opted-out Taxpayers (QRMP)"; crumb = "Home › Search Taxpayer › <b>QRMP Search</b>";
+          body = "<p class='sub'>GSTIN daalkar dekho ki wo taxpayer QRMP (quarterly) me hai ya monthly filer hai.</p>" +
+            "<div class='g-single-form'><label>GSTIN *</label><input id='p-qr-gstin' type='text' maxlength='15' placeholder='24ABCDE1234F1Z5' style='text-transform:uppercase' /></div>" +
+            "<div class='g-btnrow'><button class='g-btn' id='p-qr-btn'>SEARCH</button></div><div id='p-qr-msg'></div>";
+        } else if (key === "law-acts") {
+          head = "GST Law — Acts"; crumb = "Home › GST Law › <b>Acts</b>";
+          body = "<ul class='g-linklist'>" +
+            "<li><button class='linklike' data-law='CGST Act, 2017 — 16 Chapters, 174 Sections. India ke andar (intra-state) supply par CGST + SGST lagta hai.'>Central Goods and Services Tax (CGST) Act, 2017</button><span>Act No. 12 of 2017</span></li>" +
+            "<li><button class='linklike' data-law='IGST Act, 2017 — do state ke beech (inter-state) supply aur import par sirf IGST lagta hai.'>Integrated GST (IGST) Act, 2017</button><span>Act No. 13 of 2017</span></li>" +
+            "<li><button class='linklike' data-law='SGST Act — har state ka apna act hai. Gujarat me Gujarat GST Act, 2017 lagu hai; intra-state supply par CGST ke saath SGST lagta hai.'>State GST (SGST) Acts — Gujarat GST Act, 2017</button><span>State Acts</span></li>" +
+            "<li><button class='linklike' data-law='UTGST Act, 2017 — Union Territory (bina vidhan sabha wale) me SGST ki jagah UTGST lagta hai.'>Union Territory GST (UTGST) Act, 2017</button><span>Act No. 14 of 2017</span></li>" +
+            "<li><button class='linklike' data-law='GST (Compensation to States) Act, 2017 — GST aane se states ko hue nuksan ki bharpai ke liye kuch items par Compensation Cess lagta hai.'>GST (Compensation to States) Act, 2017</button><span>Act No. 15 of 2017</span></li></ul><div id='p-law-msg'></div><p class='sub'>Kisi Act par click karo — uski seedhi jaankari neeche aayegi.</p>";
+        } else if (key === "law-rules") {
+          head = "GST Law — Rules"; crumb = "Home › GST Law › <b>Rules</b>";
+          body = tbl("<tr><th>Rule</th><th>Topic</th><th>Kaam ki baat</th></tr><tr><td>Rule 36</td><td>ITC ke documents</td><td>ITC sirf tab jab invoice + GSTR-2B me entry ho</td></tr><tr><td>Rule 59</td><td>GSTR-1 filing</td><td>GSTR-1 nahi bhara to agle ka GSTR-1 block ho sakta hai</td></tr><tr><td>Rule 61</td><td>GSTR-3B filing</td><td>3B nahi bhara to agla 3B bhi nahi bharega</td></tr><tr><td>Rule 138</td><td>e-Way Bill</td><td>₹50,000+ ke maal par e-Way Bill zaroori</td></tr><tr><td>Rule 86B</td><td>Cash payment ki limit</td><td>Bade taxpayer ko kam se kam 1% tax cash me bharna padta hai</td></tr>") +
+            "<p class='sub' style='margin-top:8px;'>CGST Rules, 2017 me kul 200+ rules hain — upar wahi diye hain jo roz ke return kaam me sabse zyada aate hain.</p>";
+        } else if (key === "law-notifications") {
+          head = "GST Law — Notifications"; crumb = "Home › GST Law › <b>Notifications</b>";
+          body = "<ul class='g-linklist'><li><span><b>Notification No. 78/2020 — Central Tax:</b> QRMP scheme ki shuruaat (quarterly return, monthly payment).</span></li><li><span><b>Notification No. 10/2019 — Central Tax:</b> Composition scheme ki limit ₹1.5 crore tak.</span></li><li><span><b>Notification No. 01/2017 — Central Tax (Rate):</b> GST rate schedule — kis item par 5% / 12% / 18% / 28%.</span></li></ul><p class='sub'>Notification matlab sarkar ki ghoshna — jab bhi rate ya rule badalta hai, pehle notification aata hai. Practice ke liye upar ki 3 sabse kaam wali di hain.</p>";
+        } else if (key === "law-circulars") {
+          head = "GST Law — Circulars & Orders"; crumb = "Home › GST Law › <b>Circulars</b>";
+          body = "<p class='sub'>Circular matlab department ka clarification — jab act ki koi baat samajh na aaye, CBIC circular nikal kar saaf karta hai.</p><ul class='g-linklist'><li><span><b>Circular No. 183/15/2022:</b> GSTR-3B aur GSTR-2B ke difference par ITC ka clarification.</span></li><li><span><b>Circular No. 170/02/2022:</b> GSTR-9 / 9C me galti sudharne ki guidance.</span></li></ul>";
+        } else if (key === "dl-tools") {
+          head = "Downloads — Offline Tools"; crumb = "Home › Downloads › <b>Offline Tools</b>";
+          body = "<ul class='g-linklist'>" +
+            "<li><button class='linklike' data-dl='Returns Preparation Offline Tool'>Returns Preparation Offline Tool</button><span>Version 3.0 · Bina internet ke GSTR-1 taiyaar karo, phir JSON upload karo</span></li>" +
+            "<li><button class='linklike' data-dl='GSTR-2B / 2A Offline Tool'>GSTR-2B Matching Tool</button><span>Purchase register ko 2B se milaan karne ke liye</span></li>" +
+            "<li><button class='linklike' data-dl='e-Way Bill Offline Tool'>e-Way Bill Bulk Generation Tool</button><span>Excel se ek saath kai e-Way Bill</span></li>" +
+            "<li><button class='linklike' data-dl='GST Offline Utility — TRAN-1 / ITC-01'>GST Offline Utilities</button><span>Purane forms ke liye</span></li></ul><div id='p-dl-msg'></div><p class='sub'>Kisi tool par click karo — practice me uski jaankari file download hogi. Asli portal par yahan .zip / .exe file milti hai.</p>";
+        } else if (key === "dl-forms") {
+          head = "Downloads — Forms"; crumb = "Home › Downloads › <b>Forms</b>";
+          body = tbl("<tr><th>Form</th><th>Naam</th><th>Kis kaam ka</th></tr><tr><td>REG-01</td><td>Application for Registration</td><td>Naya GST number lene ke liye</td></tr><tr><td>REG-06</td><td>Registration Certificate</td><td>GST number milne ka saboot</td></tr><tr><td>PMT-06</td><td>Challan</td><td>Cash tax bharne ke liye</td></tr><tr><td>PMT-07</td><td>Application for Credit of Missing Payment</td><td>Challan ka paisa ledger me na dikhe to</td></tr><tr><td>RFD-01</td><td>Refund Application</td><td>Refund maangne ke liye</td></tr><tr><td>RFD-11</td><td>Letter of Undertaking (LUT)</td><td>Bina tax export ke liye</td></tr><tr><td>ITC-04</td><td>Job Work Declaration</td><td>Job-work par bheja maal</td></tr>");
+        } else if (key === "dl-manuals" || key === "help-manuals") {
+          head = "User Manuals"; crumb = "Home › Help › <b>User Manuals</b>";
+          body = "<ul class='g-linklist'><li><button class='linklike' data-dl='Manual — GSTR-1 Filing'>GSTR-1 Filing Manual (PDF)</button><span>Step-by-step, screenshot ke saath</span></li><li><button class='linklike' data-dl='Manual — GSTR-3B Filing'>GSTR-3B Filing Manual (PDF)</button><span>Set-off ka hisaab sahit</span></li><li><button class='linklike' data-dl='Manual — Payments & Ledgers'>Payments &amp; Ledgers Manual (PDF)</button><span>Challan, Cash / Credit Ledger</span></li><li><button class='linklike' data-dl='Manual — Registration'>Registration Manual (PDF)</button><span>Naya GSTIN lene ki poori prakriya</span></li></ul><div id='p-dl-msg'></div>";
+        } else if (key === "help-faq") {
+          head = "Help & FAQs"; crumb = "Home › Help › <b>FAQs</b>";
+          body = "<h3 style='color:#17356b;'>Aksar puche jaane wale sawal</h3>" +
+            "<p><b>Q. GSTR-1 aur GSTR-3B me kya farak hai?</b><br /><span style='color:#37475a;'>GSTR-1 me sirf sale ki details jati hai (koi paisa nahi bharna padta). GSTR-3B me tax ka final hisaab hota hai — ITC set-off ke baad bacha tax cash me bharna padta hai.</span></p>" +
+            "<p><b>Q. ARN kya hota hai?</b><br /><span style='color:#37475a;'>ARN (Acknowledgement Reference Number) return file hone ki raseed ka number hai — 15 character ka. Yahi sabse bada saboot hai ki return file ho gaya.</span></p>" +
+            "<p><b>Q. ITC kab milta hai?</b><br /><span style='color:#37475a;'>Jab supplier apna GSTR-1 bhare aur tumhare GSTR-2B me entry aaye, tabhi ITC pakka milta hai.</span></p>" +
+            "<p><b>Q. Return late bharne par kya hota hai?</b><br /><span style='color:#37475a;'>Late fee lagti hai — GSTR-1 / 3B par ₹50 per day (zyada se zyada limit ke saath), aur tax par 18% saal ka interest bhi.</span></p>" +
+            "<p><b>Q. EVC aur DSC me kya farak hai?</b><br /><span style='color:#37475a;'>EVC matlab mobile OTP se file karna (proprietor ke liye aasan). DSC matlab digital signature — company / LLP ke liye zaroori hota hai.</span></p>";
+        } else if (key === "help-videos") {
+          head = "Videos — Return Filing Seekho"; crumb = "Home › Help › <b>Videos</b>";
+          body = "<ul class='g-linklist'><li><span><b>Video:</b> GSTR-1 JSON upload karke kaise file karein (Hindi)</span></li><li><span><b>Video:</b> GSTR-3B me ITC set-off samjhein (Hindi)</span></li><li><span><b>Video:</b> PMT-06 challan kaise banayein (Hindi)</span></li></ul><p class='sub'>Practice portal me video ki jagah wahi kaam tum khud karke seekhte ho — Tally se JSON, phir portal par file. Wahi asli seekh hai.</p>";
+        } else if (key === "help-system") {
+          head = "System Requirements"; crumb = "Home › Help › <b>System Requirements</b>";
+          body = kv([["Browser", "Chrome / Edge / Firefox ka latest version"], ["Internet", "Kam se kam 512 kbps — return file karte waqt net band na ho"], ["DSC ke liye", "Windows + DSC driver + emSigner (sirf DSC walo ke liye)"], ["Practice Portal", "Phone ya PC — koi bhi chalega, koi install nahi chahiye"]]);
+        } else if (key === "help-holidays") {
+          head = "Holiday List — 2026 (Gujarat)"; crumb = "Home › Help › <b>Holiday List</b>";
+          body = tbl("<tr><th>Date</th><th>Day</th><th>Holiday</th></tr><tr><td>26-Jan-2026</td><td>Monday</td><td>Republic Day</td></tr><tr><td>15-Aug-2026</td><td>Saturday</td><td>Independence Day</td></tr><tr><td>02-Oct-2026</td><td>Friday</td><td>Gandhi Jayanti</td></tr><tr><td>25-Dec-2026</td><td>Friday</td><td>Christmas</td></tr>") + "<p class='sub' style='margin-top:8px;'>Due date par chhutti ho to return agle working day tak bhar sakte hain — lekin practice me due date se pehle bharne ki aadat hi sahi hai.</p>";
+        } else if (key === "newreturn") {
+          head = "New Return (Trial) — RET-01 / RET-02"; crumb = "Home › <b>New Return (Trial)</b>";
+          body = "<p class='sub'>Sarkar ek naye, aasan return system (RET-01) ka trial chala rahi hai — ek hi return me sab kuch. Abhi ke liye asli kaam purane wale <b>GSTR-1 + GSTR-3B</b> se hi hota hai.</p><div class='warn-box'><b>Trial Version:</b> Practice ke liye tumhe purana wala system hi seekhna hai — job par wahi chal raha hai. New Return sirf jaankari ke liye hai.</div>";
+        } else {
+          head = "Page"; body = "<p class='sub'>Ye page practice me abhi taiyaar nahi hai.</p>";
+        }
+        $("g-portal-head").textContent = head;
+        $("g-portal-crumb").innerHTML = crumb;
+        $("g-portal-body").innerHTML = body;
+        bindPortalPage(key);
+      }
+      function ewbListHtml() {
+        if (!S.ewbs.length) return "";
+        var h = "<h3 style='color:#17356b;margin:16px 0 6px;'>Generated e-Way Bills</h3><div class='tbl-scroll'><table class='tbl'><tr><th>e-Way Bill No</th><th>Invoice</th><th>Vehicle</th><th>Valid Upto</th><th>Status</th></tr>";
+        S.ewbs.forEach(function (e) { h += "<tr><td><b>" + e.no + "</b></td><td>" + e.inv + "</td><td>" + e.veh + "</td><td>" + e.valid + "</td><td><b>Active ✓</b></td></tr>"; });
+        return h + "</table></div>";
+      }
+      function downloadText(name, text) {
+        var blob = new Blob([text], { type: "text/plain" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }
+      function bindPortalPage(key) {
+        document.querySelectorAll("#g-portal-body [data-page]").forEach(function (b) { b.addEventListener("click", function () { portalRender(b.getAttribute("data-page")); }); });
+        document.querySelectorAll("#g-portal-body [data-law]").forEach(function (b) { b.addEventListener("click", function () { okIn($("p-law-msg"), b.getAttribute("data-law")); }); });
+        document.querySelectorAll("#g-portal-body [data-dl]").forEach(function (b) { b.addEventListener("click", function () { var n = b.getAttribute("data-dl"); downloadText(n.replace(/[^a-z0-9]+/gi, "-") + ".txt", n + "\n\nYe PRACTICE download hai — GST Practice by Shubham.\nAsli portal (gst.gov.in) par yahan asli file / tool download hota hai.\nPractice me sirf jaankari di gayi hai taaki asli portal par pehchan sako."); okIn($("p-dl-msg"), "<b>Download shuru ho gaya</b> — " + esc(n) + " ki practice jaankari file. Asli portal par yahi se asli tool / manual milta hai."); }); });
+        var q = function (id) { return document.getElementById(id); };
+        if (q("p-dl-cert")) q("p-dl-cert").addEventListener("click", function () { downloadText("REG-06-Shubham-Traders.txt", "FORM GST REG-06 — REGISTRATION CERTIFICATE (Practice)\n\nGSTIN: 24ABCDE1234F1Z5\nLegal Name: Shubham Traders\nTrade Name: Shubham Traders\nConstitution: Proprietorship\nAddress: Shop No. 12, CG Road, Ahmedabad, Gujarat - 380009\nDate of Issue: 01-Apr-2026\n\nYe nakli certificate sirf practice ke liye hai."); okIn(q("p-cert-msg"), "<b>Certificate download ho gaya</b> — REG-06 ki practice copy. Asli portal par yahi PDF me milta hai."); });
+        if (q("p-amend-btn")) q("p-amend-btn").addEventListener("click", function () { var v = q("p-amend-val").value.trim(); if (!v) { errIn(q("p-amend-msg"), "<b>Error!</b> Nayii detail khaali hai — pehle nayi detail likho, tab amendment submit hoga. <b>(Error Code: REG-1401)</b>"); return; } var arn = makeArn(); okIn(q("p-amend-msg"), "<b>Amendment Application Submit ho gayi!</b><br />Application Reference Number (ARN): <span class='g-arn'>" + arn + "</span><br />Asli portal par officer verify karke REG-15 order se approval deta hai — status <b>Track Application Status</b> me isi ARN se dikhta hai."); });
+        if (q("p-qrmp-btn")) q("p-qrmp-btn").addEventListener("click", function () { okIn(q("p-qrmp-msg"), "<b>Practice me note ho gaya:</b> QRMP opt-in asli portal par quarter shuru hone se pehle hota hai. Job ke liye monthly filing hi sabse zyada chalti hai — isliye practice monthly par hi rakho."); });
+        if (q("p-ch-btn")) q("p-ch-btn").addEventListener("click", function () { var tot = (parseFloat(q("p-ch-igst").value) || 0) + (parseFloat(q("p-ch-cgst").value) || 0) + (parseFloat(q("p-ch-sgst").value) || 0); if (tot <= 0) { errIn(q("p-ch-msg"), "<b>Error!</b> Challan ki total rakam 0 hai — bina rakam ke challan nahi banta. <b>(Error Code: PMT-0601)</b>"); return; } var cpin = "2411" + Math.floor(1000000000 + Math.random() * 9000000000); var cin = cpin + "00251"; okIn(q("p-ch-msg"), "<b>Challan (PMT-06) Generate ho gaya!</b><br />CPIN: <b>" + cpin + "</b> · CIN (payment ke baad): <b>" + cin + "</b><br />Total: <b>" + fmt(tot) + "</b> · Mode: " + esc(q("p-ch-mode").value) + "<br />Challan 15 din tak valid rehta hai. Asli portal par payment ke baad ye rakam <b>Electronic Cash Ledger</b> me dikhti hai."); });
+        if (q("p-cpin-btn")) q("p-cpin-btn").addEventListener("click", function () { var v = q("p-cpin").value.trim(); if (!/^[0-9]{14}$/.test(v)) { errIn(q("p-cpin-msg"), "<b>Error!</b> CPIN pure <b>14 digit</b> ka number hota hai. Sahi CPIN daalo. <b>(Error Code: PMT-TRK-01)</b>"); return; } okIn(q("p-cpin-msg"), "CPIN <b>" + v + "</b> ka challan mila — Status: <b>Initiated / Paid</b> (practice). Asli portal par bank se confirm hone ke baad status 'Paid' aur CIN ke saath dikhta hai."); });
+        if (q("p-hsn-btn")) q("p-hsn-btn").addEventListener("click", function () { var v = q("p-hsn-q").value.trim().toLowerCase(); if (!v) { errIn(q("p-hsn-msg"), "<b>Error!</b> Pehle HSN code ya item ka naam likho."); return; } var hits = HSN_DATA.filter(function (h) { return h.code.indexOf(v) === 0 || h.desc.toLowerCase().indexOf(v) >= 0; }); if (!hits.length) { errIn(q("p-hsn-msg"), "<b>Koi result nahi mila.</b> Practice database me sirf kuch aam code hain — 8517, 8471, 6205, 5208, 4820 try karo. Asli portal par 12,000+ HSN code milte hain."); q("p-hsn-res").innerHTML = ""; return; } q("p-hsn-msg").innerHTML = ""; var h = "<div class='tbl-scroll' style='margin-top:12px;'><table class='tbl'><tr><th>HSN / SAC Code</th><th>Description</th><th class='num'>GST Rate</th></tr>"; hits.forEach(function (x) { h += "<tr><td><b>" + x.code + "</b></td><td>" + x.desc + "</td><td class='num'>" + x.rate + "</td></tr>"; }); q("p-hsn-res").innerHTML = h + "</table></div>"; });
+        if (q("p-rf-btn")) q("p-rf-btn").addEventListener("click", function () { var arn = makeArn(); okIn(q("p-rf-msg"), "<b>Refund Application (RFD-01) ban gayi!</b><br />ARN: <span class='g-arn'>" + arn + "</span><br />Ground: " + esc(q("p-rf-ground").value) + "<br />Asli portal par officer documents check karke RFD-06 order se refund sanction karta hai — paisa seedha bank account me aata hai."); });
+        if (q("p-rf-track-btn")) q("p-rf-track-btn").addEventListener("click", function () { var v = q("p-rf-arn").value.trim().toUpperCase(); if (!/^[A-Z0-9]{15}$/.test(v)) { errIn(q("p-rf-track-msg"), "<b>Error!</b> ARN 15 character ka hota hai. Sahi ARN daalo. <b>(Error Code: RFD-TRK-01)</b>"); return; } errIn(q("p-rf-track-msg"), "<b>Record Not Found!</b> Is ARN par koi refund application nahi mili — Shubham Traders ne abhi tak refund apply hi nahi kiya hai. <b>(Error Code: RFD-TRK-02)</b>"); });
+        if (q("p-arn-btn")) q("p-arn-btn").addEventListener("click", function () {
+          var v = q("p-arn").value.trim().toUpperCase();
+          if (!/^[A-Z0-9]{15}$/.test(v)) { errIn(q("p-arn-msg"), "<b>Error!</b> ARN pure <b>15 character</b> ka hota hai — jaise AA241126.......Z5. <b>(Error Code: TRK-1001)</b>"); return; }
+          var found = null;
+          if (v === S.g1Arn) found = ["GSTR-1", "Nov 2026", "Filed ✓"];
+          else if (v === S.g3Arn) found = ["GSTR-3B", "Nov 2026", "Filed ✓"];
+          else if (v === S.g9Arn) found = ["GSTR-9", "FY 2026-27", "Filed ✓"];
+          else if (v === S.g9cArn) found = ["GSTR-9C", "FY 2026-27", "Filed ✓"];
+          if (found) { okIn(q("p-arn-msg"), "<b>Application mil gayi!</b><br /><div class='tbl-scroll' style='margin-top:8px;'><table class='tbl'><tr><th>Form</th><th>Period</th><th>ARN</th><th>Status</th></tr><tr><td>" + found[0] + "</td><td>" + found[1] + "</td><td>" + v + "</td><td><b>" + found[2] + "</b></td></tr></table></div>"); }
+          else errIn(q("p-arn-msg"), "<b>Invalid ARN / Record Not Found!</b> Is ARN par koi application nahi mili. Apne filed return ka sahi ARN daalo — ARN return file hone wali screen aur <b>View My Submissions</b> me milta hai. <b>(Error Code: TRK-1002)</b>");
+        });
+        if (q("p-ewb-btn")) q("p-ewb-btn").addEventListener("click", function () {
+          var invNo = q("p-ewb-inv").value, veh = q("p-ewb-veh").value.trim().toUpperCase(), dist = parseFloat(q("p-ewb-dist").value);
+          var inv = sales.filter(function (s) { return s.inum === invNo; })[0];
+          if (inv && inv.val <= 50000 && inv.ctin.slice(0, 2) === "24") { errIn(q("p-ewb-msg"), "<b>Dhyaan do!</b> Is invoice ki value " + fmt(inv.val) + " hai aur supply Gujarat ke andar (intra-state, chhota maal) hai — practice me is par e-Way Bill optional hai. ₹50,000+ wali ya inter-state invoice (INV-001 / INV-003) chuno, un par e-Way Bill <b>zaroori</b> hota hai."); return; }
+          if (!/^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}$/.test(veh)) { errIn(q("p-ewb-msg"), "<b>Error! Invalid Vehicle Number.</b> Format aisa hota hai: GJ01AB1234 (State code + RTO + series + number). <b>(Error Code: EWB-1001)</b>"); return; }
+          if (!dist || dist <= 0) { errIn(q("p-ewb-msg"), "<b>Error!</b> Distance daalo — e-Way Bill ki validity distance par hoti hai (aam taur par 200 km = 1 din). <b>(Error Code: EWB-1002)</b>"); return; }
+          var no = ""; for (var i = 0; i < 12; i++) no += Math.floor(Math.random() * 10);
+          var days = Math.max(1, Math.ceil(dist / 200));
+          S.ewbs.push({ no: no, inv: invNo, veh: veh, valid: days + " din (aaj se)" });
+          okIn(q("p-ewb-msg"), "<b>e-Way Bill Generate ho gaya!</b><br />e-Way Bill No: <span class='g-arn'>" + no + "</span><br />Invoice: " + invNo + " · Vehicle: " + veh + " · Validity: " + days + " din<br />Ye number driver ko dena padta hai — raste me checking par yahi dikhaya jata hai.");
+          q("p-ewb-list").innerHTML = ewbListHtml();
+        });
+        if (q("p-sg-btn")) q("p-sg-btn").addEventListener("click", function () {
+          var v = q("p-sg").value.trim().toUpperCase();
+          if (!GSTIN_RE.test(v)) { errIn(q("p-sg-msg"), "<b>Error!</b> Invalid GSTIN format — GSTIN 15 character ka hota hai. <b>(Error Code: SRCH-1001)</b>"); q("p-sg-res").innerHTML = ""; return; }
+          var tp = TAXPAYERS[v];
+          if (!tp) { errIn(q("p-sg-msg"), "<b>Record Not Found!</b> Is GSTIN par koi registration nahi mila. Practice database me sirf Shubham Traders aur uske bill wali parties (Tally ke Day Book se GSTIN lo) milengi. <b>(Error Code: SRCH-1002)</b>"); q("p-sg-res").innerHTML = ""; return; }
+          q("p-sg-msg").innerHTML = "";
+          q("p-sg-res").innerHTML = "<h3 style='color:#17356b;margin:14px 0 6px;'>Taxpayer Details</h3>" + kvHtml([["GSTIN", v], ["Legal Name", tp.legal], ["Trade Name", tp.name], ["Registration Type", tp.type], ["State", tp.state], ["Status", tp.status], ["Date of Registration", tp.regDate]]);
+        });
+        if (q("p-pan-btn")) q("p-pan-btn").addEventListener("click", function () {
+          var v = q("p-pan").value.trim().toUpperCase();
+          if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(v)) { errIn(q("p-pan-msg"), "<b>Error!</b> PAN 10 character ka hota hai — 5 letter + 4 number + 1 letter. <b>(Error Code: SRCH-2001)</b>"); return; }
+          if (v === "ABCDE1234F") { q("p-pan-msg").innerHTML = ""; q("p-pan-res").innerHTML = "<h3 style='color:#17356b;margin:14px 0 6px;'>PAN ke saare GSTIN</h3>" + tblHtml("<tr><th>GSTIN</th><th>State</th><th>Status</th></tr><tr><td>24ABCDE1234F1Z5</td><td>Gujarat (24)</td><td><b>Active</b></td></tr>"); }
+          else { errIn(q("p-pan-msg"), "<b>Record Not Found!</b> Is PAN par koi GSTIN nahi mila. Practice me apna PAN <b>ABCDE1234F</b> try karo."); q("p-pan-res").innerHTML = ""; }
+        });
+        if (q("p-qr-btn")) q("p-qr-btn").addEventListener("click", function () { var v = q("p-qr-gstin").value.trim().toUpperCase(); if (!GSTIN_RE.test(v)) { errIn(q("p-qr-msg"), "<b>Error!</b> Invalid GSTIN format. <b>(Error Code: SRCH-3001)</b>"); return; } if (v === COMPANY.gstin) okIn(q("p-qr-msg"), "<b>Shubham Traders</b> — QRMP Status: <b>Opted-out (Monthly Filer)</b>. Ye taxpayer har mahine return bharta hai."); else if (TAXPAYERS[v]) okIn(q("p-qr-msg"), "<b>" + esc(TAXPAYERS[v].name) + "</b> — QRMP Status: <b>Monthly Filer</b> (practice data)."); else errIn(q("p-qr-msg"), "<b>Record Not Found!</b> Ye GSTIN practice database me nahi hai."); });
+      }
+      /* Dropdown kholna-band karna */
+      document.querySelectorAll(".gmi").forEach(function (mi) {
+        var btn = mi.querySelector(":scope > button");
+        var dd = mi.querySelector(":scope > .gdd");
+        if (!btn) return;
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var page = btn.getAttribute("data-page");
+          if (page) { document.querySelectorAll(".gmi.open").forEach(function (m) { m.classList.remove("open"); }); portalRender(page); return; }
+          var was = mi.classList.contains("open");
+          document.querySelectorAll(".gmi.open").forEach(function (m) { m.classList.remove("open"); });
+          if (dd && !was) mi.classList.add("open");
+        });
+        if (dd) dd.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-page]"); if (!b) return;
+          mi.classList.remove("open"); portalRender(b.getAttribute("data-page"));
+        });
+      });
+      document.addEventListener("click", function () { document.querySelectorAll(".gmi.open").forEach(function (m) { m.classList.remove("open"); }); });
+
       $("g-login-btn").addEventListener("click", function () {
         var gstin = $("g-gstin").value.trim().toUpperCase();
         var pass = $("g-pass").value;
@@ -723,6 +1174,8 @@
         if (gstin !== COMPANY.gstin) { errIn(m, "<b>Error!</b> Ye GSTIN is practice portal par registered nahi hai. Practice GSTIN <b>24ABCDE1234F1Z5</b> daalo. <b>(Error Code: AUTH-4032)</b>"); return; }
         if (pass.length < 6) { errIn(m, "<b>Error!</b> Password kam se kam 6 character ka hona chahiye. <b>(Error Code: AUTH-1002)</b>"); return; }
         if (cap !== captcha) { errIn(m, "<b>Error!</b> Invalid Captcha. Captcha galat hai — neeche naya captcha aaya hai, dhyaan se likho. <b>(Error Code: AUTH-1003)</b>"); newCaptcha(); $("g-cap-in").value = ""; return; }
+        S.loggedIn = true;
+        $("g-portal-view").classList.add("hidden");
         $("g-login-view").classList.add("hidden");
         $("g-dash-view").classList.remove("hidden");
         $("g-userbox").innerHTML = "Welcome, <b>Shubham Traders</b><br />GSTIN: 24ABCDE1234F1Z5";
@@ -945,6 +1398,7 @@
         $("g-g3-pay").addEventListener("click", function () {
           S.g3Paid = true;
           var cin = "241126000" + Math.floor(100000 + Math.random() * 900000);
+          S.g3ChallanCin = cin;
           okIn($("g-g3-paymsg"), "<b>Challan (PMT-06) ban gaya!</b> CIN: <b>" + cin + "</b> — Cash Ledger me " + fmt(cashTotal) + " jama ho gaya aur liability offset ho gayi. Ab <b>FILE GSTR-3B WITH EVC</b> dabao.");
           $("g-g3-file").classList.remove("hidden");
         });
